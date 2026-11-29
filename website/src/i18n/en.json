@@ -1,0 +1,224 @@
+{
+  "meta": {
+    "title": "OpenLeaf: free handwriting notes for iPad",
+    "description": "A handwriting note app for students on iPad. Write with Apple Pencil, mark up PDFs, hide answers under tape and quiz yourself. No ads, no subscription, no account.",
+    "og_title": "OpenLeaf: free handwriting notes for iPad",
+    "og_description": "Write with Apple Pencil, mark up your PDFs, keep it all in folders. No ads, no subscription, no account."
+  },
+  "ui": {
+    "skip": "Skip to content",
+    "lang_label": "Language",
+    "theme_label": "Switch between light and dark theme",
+    "download": "Get it on the App Store",
+    "download_short": "Get the app",
+    "home": "OpenLeaf home",
+    "langs": {
+      "en": "English",
+      "tr": "Türkçe",
+      "de": "Deutsch"
+    }
+  },
+  "hero": {
+    "words": [
+      "Your",
+      "iPad",
+      "notebook.",
+      "Free,",
+      "for",
+      "real."
+    ],
+    "lede": "OpenLeaf is a handwriting app for students. Write with Apple Pencil, mark up your PDFs and keep it all in folders. No ads, no subscription, no account.",
+    "secondary": "See it write",
+    "fine": "For iPad with iPadOS 18 or later.",
+    "margin": "go on, draw here"
+  },
+  "mock": {
+    "library": "Documents",
+    "favorites": "Favorites",
+    "folders": "Folders",
+    "search": "Search notes",
+    "page_title": "Cell membrane",
+    "lines": [
+      "phospholipid bilayer",
+      "proteins float in it",
+      "selectively permeable!",
+      "passive vs. active transport"
+    ],
+    "sticky": "ask about ion pumps",
+    "nb": [
+      "Biology",
+      "Linear algebra",
+      "History",
+      "Weekly plan"
+    ],
+    "pdf_title": "Lecture 4: Photosynthesis",
+    "pdf_points": [
+      "Light reactions in the thylakoid",
+      "Calvin cycle in the stroma",
+      "Output: glucose and O₂"
+    ],
+    "pdf_note": "exam!",
+    "pdf_title2": "Calvin cycle",
+    "tape_title": "Vocabulary",
+    "tape_terms": [
+      [
+        "mitosis",
+        "cell splits into two"
+      ],
+      [
+        "osmosis",
+        "water through a membrane"
+      ],
+      [
+        "enzyme",
+        "speeds up a reaction"
+      ],
+      [
+        "ATP",
+        "the cell's energy"
+      ]
+    ],
+    "templates": [
+      "Lined",
+      "Grid",
+      "Dotted",
+      "Cornell",
+      "Music staves",
+      "Weekly plan"
+    ],
+    "import_file": "notes-export.zip",
+    "import_done": "12 notebooks imported"
+  },
+  "features": {
+    "heading": "Here's how it works",
+    "items": [
+      {
+        "id": "write",
+        "title": "Like paper, only you can undo",
+        "text": "Ballpoint, fountain pen, pencil and brush, at any thickness and in any of 16.7 million colors. Only the Pencil draws, so your hand can rest on the screen and your finger scrolls. Double-tap the Pencil to erase.",
+        "margin": "eraser only takes what it touches"
+      },
+      {
+        "id": "pdf",
+        "title": "Write straight onto your slides",
+        "text": "Import a PDF, or send one from another app with Open In. Write on every page, then export the whole notebook as a PDF again. Zoom in up to 4×, the page stays sharp.",
+        "margin": "pages turn like a book"
+      },
+      {
+        "id": "tape",
+        "title": "Hide the answer, then test yourself",
+        "text": "Put a strip of tape over a definition, a date, a formula. Tap it to peel it off, tap again to cover it. Four colors, as strips or boxes.",
+        "margin": "the night before the exam"
+      },
+      {
+        "id": "paper",
+        "title": "Paper for every subject",
+        "text": "Lined, grid, dotted, blank and Cornell. Graph paper, music staves, a weekly plan, a timetable, a topic tracker and a mock exam review. In A4, A5 or Letter, under eight covers.",
+        "margin": "Cornell for lectures"
+      },
+      {
+        "id": "move",
+        "title": "Bring your old notebooks along",
+        "text": "Export everything from GoodNotes or Notability as PDFs, send the ZIP or folder to OpenLeaf, and every notebook lands in its folder. Your old handwriting comes along as part of the page, and you can keep writing on top.",
+        "margin": "one ZIP, done"
+      }
+    ]
+  },
+  "extras": {
+    "heading": "Also in there",
+    "items": [
+      "Sticky notes, typed or handwritten",
+      "Photos from the camera, right on the page",
+      "Page overview, drag pages to reorder",
+      "Highlighter and lasso",
+      "A ruler for straight lines",
+      "Squeeze Apple Pencil Pro for a quick menu",
+      "Light and dark theme",
+      "Search titles and the text inside your PDFs"
+    ]
+  },
+  "quiz": {
+    "heading": "Before you ask",
+    "hint": "Tap a tape to peel it off.",
+    "reveal_all": "Peel off all",
+    "cover_all": "Cover them again",
+    "tape_label": "Show the answer",
+    "tape_label_hide": "Hide the answer",
+    "soon": "coming soon",
+    "items": [
+      {
+        "q": "What does it cost?",
+        "a": "Nothing. No ads, no subscription, no in-app purchases, no trial that runs out.",
+        "soon": ""
+      },
+      {
+        "q": "Do I need an account?",
+        "a": "No. Open the app and start writing.",
+        "soon": ""
+      },
+      {
+        "q": "Where are my notes?",
+        "a": "On your iPad. If you turn on automatic backup, a copy also goes to your own iCloud or to a folder you pick, like Google Drive or Dropbox. There's no OpenLeaf server.",
+        "soon": ""
+      },
+      {
+        "q": "Can I use it on two iPads?",
+        "a": "Sync between your iPads through your own iCloud is in the works. Until then, backup and restore move your notebooks across.",
+        "soon": "yes"
+      },
+      {
+        "q": "How is it free?",
+        "a": "OpenLeaf is open source under GPL-3.0. The code is on GitHub, so anyone can check what the app does.",
+        "soon": ""
+      },
+      {
+        "q": "Which languages?",
+        "a": "English, Turkish, German, Spanish, French, Italian and Brazilian Portuguese.",
+        "soon": ""
+      }
+    ]
+  },
+  "end": {
+    "heading": "Start your first notebook",
+    "text": "It takes a few seconds: pick a cover, pick a paper, write.",
+    "github": "Read the code on GitHub",
+    "covers": [
+      "Green linen",
+      "Linen",
+      "Navy linen",
+      "Leather",
+      "Kraft",
+      "Stone",
+      "Paper",
+      "Burgundy"
+    ]
+  },
+  "foot": {
+    "privacy": "Privacy",
+    "issues": "Questions and bugs: GitHub Issues",
+    "license": "Free software under GPL-3.0",
+    "made": "OpenLeaf is not affiliated with Apple. Apple Pencil and iPad are trademarks of Apple Inc."
+  },
+  "privacy": {
+    "meta": {
+      "title": "Privacy policy · OpenLeaf",
+      "description": "OpenLeaf collects no personal data. Your notes stay on your iPad and, if you choose, in your own iCloud.",
+      "og_title": "OpenLeaf privacy policy",
+      "og_description": "OpenLeaf collects no personal data."
+    },
+    "heading": "Privacy policy",
+    "updated": "Last updated: 23 November 2026",
+    "intro": "OpenLeaf does not collect, store or share any personal data. The developer runs no server and cannot see your notes.",
+    "points": [
+      "Your notebooks, notes, drawings and images are stored on your device.",
+      "Automatic backup is off by default. If you turn it on, your notebooks are backed up to the place you choose: your own iCloud account, or a folder you pick in Files (for example a Google Drive, Dropbox or OneDrive folder). The backup stays in your own account; the developer has no access to it. Transfer to iCloud or to the service you chose is carried out by Apple or by that service's own app, and is subject to their privacy policies. You can turn automatic backup off at any time.",
+      "iPad sync is coming in a later update. It will be off by default. If you turn it on, your notes go only to the private CloudKit database in your own iCloud account; the developer cannot access it, and you can turn it off at any time.",
+      "The app has no accounts, ads, analytics or tracking. Unless you turn on automatic backup, the app sends no data over the internet.",
+      "Camera access is used only when you choose to add a photo to a page; the photo is saved only in your notebook on your device.",
+      "Manual backup files are created by you and saved wherever you choose."
+    ],
+    "site": "This website sets no cookies and uses no analytics. It only remembers your language and theme choice in your own browser.",
+    "questions": "Questions:",
+    "back": "Back to OpenLeaf"
+  }
+}

@@ -1,0 +1,42 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{meta.title}}</title>
+<meta name="description" content="{{meta.description}}">
+<link rel="canonical" href="{{url}}">
+<link rel="alternate" hreflang="en" href="{{alt_en}}">
+<link rel="alternate" hreflang="tr" href="{{alt_tr}}">
+<link rel="alternate" hreflang="de" href="{{alt_de}}">
+<link rel="alternate" hreflang="x-default" href="{{alt_en}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenLeaf">
+<meta property="og:title" content="{{meta.og_title}}">
+<meta property="og:description" content="{{meta.og_description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="https://openleafnotes.com/assets/img/og-{{lang}}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="{{og_locale}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6832556915">
+<meta name="theme-color" content="#EFEBE2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141411" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/caveat-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* Tema ve dil: sayfa boyanmadan önce çalışır (yanıp sönme olmasın) */
+(function () {
+  var d = document.documentElement, s = null, l = null;
+  try { s = localStorage.getItem('ol-theme'); l = localStorage.getItem('ol-lang'); } catch (e) {}
+  if (s === 'light' || s === 'dark') d.setAttribute('data-theme', s);
+  d.className += ' js';
+  /* İlk ziyarette tarayıcı dili Türkçe ya da Almancaysa o sürüme geç; elle seçilen dil hep kazanır */
+  if (!l && d.lang === 'en') {
+    var n = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+    var t = n.indexOf('tr') === 0 ? 'tr' : n.indexOf('de') === 0 ? 'de' : '';
+    if (t) location.replace('/' + t + location.pathname + location.search + location.hash);
+  }
+})();
+</script>
+<link rel="stylesheet" href="/assets/css/site.css?v={{v}}">
