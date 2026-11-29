@@ -12,6 +12,12 @@ struct LibraryView: View {
     /// İCloud'daki eşitleme verisini silme onayı (menünün dışında gösterilir)
     @State private var confirmSyncDelete = false
     @State private var lockError: String?
+    @Environment(\.scenePhase) private var scenePhase
+    /// Açık kilitli defter, uygulama arka plana geçtiği için yeniden kilitlendi
+    @State private var docRelocked = false
+    /// Arka plandan dönüşte bir kez otomatik doğrulama sor; doğrulama ekranı da scenePhase'i değiştirdiği için
+    /// vazgeçilince yeniden sormasın (yoksa sonsuz döngü)
+    @State private var promptOnReturn = false
     @Environment(\.requestReview) private var requestReview
     @State private var selection: SidebarItem? = .section(.belgeler)
     /// Klasör adı penceresi: yeni klasör, yeniden adlandır ya da defteri yeni klasöre taşı
@@ -102,8 +108,26 @@ struct LibraryView: View {
                         removal: .scale(scale: 0.96).combined(with: .opacity)))
                     .zIndex(1)
             }
+
+            // Kilitli defter açıkken uygulama arka plana geçtiyse dönüşte yeniden doğrulama ister
+            if let doc = openDoc, let nb = notebook(doc.id), nb.locked, docRelocked || scenePhase != .active {
+                NotebookLockCover(title: nb.title, unlock: unlockOpenDoc, close: {
+                    docRelocked = false
+                    openDoc = nil
+                })
+                .zIndex(2)
+            }
         }
         .animation(Y.springSoft, value: openDoc)
+        .onChange(of: openDoc) { docRelocked = false }
+        .onChange(of: scenePhase) { _, phase in
+            guard let doc = openDoc, notebook(doc.id)?.locked == true else { return }
+            if phase == .background { docRelocked = true; promptOnReturn = true }
+            if phase == .active && promptOnReturn {
+                promptOnReturn = false
+                unlockOpenDoc()
+            }
+        }
         .syncNotices(sync, confirmDelete: $confirmSyncDelete)
         .overlay(alignment: .bottom) {
             if let p = importProgress { importCard(p) }
@@ -489,7 +513,7 @@ struct LibraryView: View {
                               alignment: .leading, spacing: 30) {
                         ForEach(items) { nb in
                             DocCard(nb: nb)
-                                .onTapGesture { if !nb.trashed { openDoc = OpenDoc(id: nb.id) } }
+                                .onTapGesture { if !nb.trashed { open(nb) } }
                                 .contextMenu { menu(for: nb) }
                         }
                     }
@@ -594,7 +618,9 @@ struct LibraryView: View {
                     renamingNotebook = nb
                 }
             }
-            Button("Çoğalt", systemImage: "plus.square.on.square") { afterMenu { library.duplicate(nb) } }
+            Button("Çoğalt", systemImage: "plus.square.on.square") {
+                afterMenu { whenUnlocked(nb, reason: String(localized: "Defteri çoğaltmak için")) { library.duplicate(nb) } }
+            }
             Menu("Klasöre taşı", systemImage: "folder") {
                 ForEach(library.folders) { f in
                     Button(f.name, systemImage: nb.folder == f.id ? "checkmark" : "folder") {
@@ -610,12 +636,51 @@ struct LibraryView: View {
                 Button("Yeni klasör…", systemImage: "folder.badge.plus") { afterMenu { askFolderName(.createAndMove(nb.id)) } }
             }
             Button("PDF olarak paylaş", systemImage: "square.and.arrow.up") {
-                afterMenu { sharing = SharedFile(url: PDFExporter.render(nb, library: library)) }
+                afterMenu {
+                    whenUnlocked(nb, reason: String(localized: "Defteri paylaşmak için")) {
+                        sharing = SharedFile(url: PDFExporter.render(nb, library: library))
+                    }
+                }
+            }
+            if nb.locked {
+                Button("Kilidi kaldır", systemImage: "lock.open") {
+                    afterMenu {
+                        NotebookLock.authenticate(String(localized: "Defterin kilidini kaldırmak için")) {
+                            library.update(nb.id) { $0.locked = false }
+                        }
+                    }
+                }
+            } else {
+                Button("Defteri kilitle", systemImage: "lock") {
+                    afterMenu {
+                        guard NotebookLock.available else { lockError = NotebookLock.unavailableMessage; return }
+                        withAnimation(Y.quick) { library.update(nb.id) { $0.locked = true } }
+                    }
+                }
             }
             Divider()
             Button("Çöpe taşı", systemImage: "trash", role: .destructive) {
                 afterMenu { withAnimation(Y.spring) { library.update(nb.id) { $0.trashed = true } } }
             }
+        }
+    }
+
+    private func notebook(_ id: UUID) -> Notebook? {
+        library.notebooks.first { $0.id == id }
+    }
+
+    /// Kilitli defter için önce Face ID / parola ister; kilitsizse işi hemen yapar
+    private func whenUnlocked(_ nb: Notebook, reason: String, _ work: @escaping @MainActor () -> Void) {
+        if notebook(nb.id)?.locked == true { NotebookLock.authenticate(reason, work) } else { work() }
+    }
+
+    private func open(_ nb: Notebook) {
+        whenUnlocked(nb, reason: String(localized: "Defteri açmak için")) { openDoc = OpenDoc(id: nb.id) }
+    }
+
+    private func unlockOpenDoc() {
+        NotebookLock.authenticate(String(localized: "Defteri açmak için")) {
+            withAnimation(Y.quick) { docRelocked = false }
         }
     }
 
@@ -745,8 +810,8 @@ struct LibraryView: View {
                               cover: .tas, paper: .cizgili)
             show(library.create(nb))
         case .open(let id):
-            guard openDoc?.id != id, library.notebooks.contains(where: { $0.id == id && !$0.trashed }) else { return }
-            show(id)
+            guard openDoc?.id != id, let nb = notebook(id), !nb.trashed else { return }
+            whenUnlocked(nb, reason: String(localized: "Defteri açmak için")) { show(id) }
         }
     }
 
@@ -766,8 +831,19 @@ struct DocCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Group {
-                if nb.kind == .whiteboard || nb.kind == .pdf { NotebookThumb(nb: nb) }
+                // Kilitli whiteboard ve PDF'in küçük resmi içeriği gösterir; yerine kapak çizilir
+                if (nb.kind == .whiteboard || nb.kind == .pdf) && !nb.locked { NotebookThumb(nb: nb) }
                 else { CoverView(style: nb.cover, title: nb.title, subtitle: nb.subtitle) }
+            }
+            .overlay(alignment: .topLeading) {
+                if nb.locked {
+                    Image(systemName: "lock.fill").font(.caption2)
+                        .foregroundStyle(.white)
+                        .padding(6)
+                        .background(.black.opacity(0.35), in: Circle())
+                        .padding(8)
+                        .transition(.scale.combined(with: .opacity))
+                }
             }
             .overlay(alignment: .topTrailing) {
                 if nb.favorite {
@@ -785,7 +861,7 @@ struct DocCard: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(nb.title), \(meta)")
+        .accessibilityLabel(nb.locked ? "\(nb.title), \(String(localized: "kilitli")), \(meta)" : "\(nb.title), \(meta)")
         .accessibilityAddTraits(.isButton)
     }
 

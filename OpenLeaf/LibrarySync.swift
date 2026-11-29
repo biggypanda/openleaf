@@ -49,7 +49,8 @@ extension Library {
             favorite: nb.favorite, trashed: nb.trashed, folder: nb.folder,
             created: nb.created, modified: nb.modified,
             pdfAspect: nb.pdfAspect, pdfFile: nb.pdfFile, pdfHash: pdfHash,
-            pageOrder: nb.pages.map(\.id))
+            pageOrder: nb.pages.map(\.id),
+            locked: nb.locked ? true : nil)
     }
 
     private func pageMeta(_ p: Page, in notebook: UUID) -> SyncPageMeta {
@@ -468,6 +469,7 @@ extension Library {
         nb.modified = m.modified
         nb.pdfAspect = m.pdfAspect
         nb.pdfFile = m.pdfFile
+        nb.locked = m.locked ?? false
     }
 
     /// Sayfaları verilen sıraya dizer; bilinmeyen kimlik boş sayfa olur (içeriği sonra gelir).
