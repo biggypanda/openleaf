@@ -193,7 +193,7 @@ extension PaperPattern {
             stroke(lines, Y.paperLineUI, lineW)
             stroke(rules, Y.paperRuleUI, ruleW)
 
-        case .cizgili, .kareli, .noktali, .bos:
+        case .cizgili, .kareli, .noktali, .bos, .seyes:
             break
         }
     }
