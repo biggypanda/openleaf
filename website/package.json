@@ -1,0 +1,14 @@
+{
+  "name": "openleafnotes-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node serve.mjs"
+  },
+  "dependencies": {
+    "gsap": "3.13.0",
+    "@fontsource/caveat": "5.2.6",
+    "@fontsource/newsreader": "5.2.8"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "meta": {
+    "title": "OpenLeaf: iPad için ücretsiz el yazısı not uygulaması",
+    "description": "Öğrenciler için iPad not uygulaması. Apple Pencil ile yaz, PDF'lerin üstüne not al, cevapları bantla kapatıp kendini test et. Reklam yok, abonelik yok, hesap yok.",
+    "og_title": "OpenLeaf: iPad için ücretsiz el yazısı not uygulaması",
+    "og_description": "Apple Pencil ile yaz, PDF'lerin üstüne not al, hepsini klasörlerde topla. Reklam yok, abonelik yok, hesap yok."
+  },
+  "ui": {
+    "skip": "İçeriğe geç",
+    "lang_label": "Dil",
+    "theme_label": "Açık ve koyu tema arasında geç",
+    "download": "App Store'dan indir",
+    "download_short": "Uygulamayı indir",
+    "home": "OpenLeaf ana sayfa",
+    "langs": {
+      "en": "English",
+      "tr": "Türkçe",
+      "de": "Deutsch"
+    }
+  },
+  "hero": {
+    "words": [
+      "iPad'indeki",
+      "defter.",
+      "Üstelik",
+      "gerçekten",
+      "ücretsiz."
+    ],
+    "lede": "OpenLeaf, öğrenciler için yapılmış bir el yazısı not uygulaması. Apple Pencil ile yaz, ders PDF'lerinin üstüne not al, hepsini klasörlerde topla. Reklam yok, abonelik yok, hesap açmak yok.",
+    "secondary": "Nasıl yazdığına bak",
+    "fine": "iPadOS 18 ya da sonrası yüklü iPad'lerde çalışır.",
+    "margin": "hadi, buraya çiz"
+  },
+  "mock": {
+    "library": "Belgeler",
+    "favorites": "Favoriler",
+    "folders": "Klasörler",
+    "search": "Notlarda ara",
+    "page_title": "Hücre zarı",
+    "lines": [
+      "çift katlı fosfolipit",
+      "proteinler içinde yüzer",
+      "seçici geçirgen!",
+      "pasif ve aktif taşıma"
+    ],
+    "sticky": "iyon pompalarını sor",
+    "nb": [
+      "Biyoloji",
+      "Lineer cebir",
+      "Tarih",
+      "Haftalık plan"
+    ],
+    "pdf_title": "4. Ders: Fotosentez",
+    "pdf_points": [
+      "Işık tepkimeleri tilakoitte",
+      "Calvin döngüsü stromada",
+      "Ürün: glikoz ve O₂"
+    ],
+    "pdf_note": "sınavda çıkar!",
+    "pdf_title2": "Calvin döngüsü",
+    "tape_title": "Terimler",
+    "tape_terms": [
+      [
+        "mitoz",
+        "hücre ikiye bölünür"
+      ],
+      [
+        "osmoz",
+        "suyun zardan geçişi"
+      ],
+      [
+        "enzim",
+        "tepkimeyi hızlandırır"
+      ],
+      [
+        "ATP",
+        "hücrenin enerjisi"
+      ]
+    ],
+    "templates": [
+      "Çizgili",
+      "Kareli",
+      "Noktalı",
+      "Cornell",
+      "Nota",
+      "Haftalık plan"
+    ],
+    "import_file": "notlarim.zip",
+    "import_done": "12 defter aktarıldı"
+  },
+  "features": {
+    "heading": "İçinde neler var",
+    "items": [
+      {
+        "id": "write",
+        "title": "Kâğıt gibi, ama geri alınabilir",
+        "text": "Tükenmez, dolma kalem, kurşun kalem ve fırça; istediğin kalınlıkta ve 16,7 milyon rengin herhangi birinde. Yalnız Pencil yazar; elini ekrana yaslayabilirsin, parmağınla sayfayı kaydırırsın. Silgiye geçmek için Pencil'a iki kez dokunman yeter.",
+        "margin": "silgi yalnız değdiğini siler"
+      },
+      {
+        "id": "pdf",
+        "title": "Slaytların, üstünde senin notlarınla",
+        "text": "PDF'i içe aktar ya da başka bir uygulamadan \"OpenLeaf'te aç\" ile gönder. Her sayfasına yaz, sonra defterin tamamını yine PDF olarak dışa aktar. 4 kata kadar yakınlaştır, sayfa bulanıklaşmaz.",
+        "margin": "sayfalar kitap gibi çevrilir"
+      },
+      {
+        "id": "tape",
+        "title": "Cevabı kapat, kendini sına",
+        "text": "Bir tanımın, tarihin ya da formülün üstüne bant yapıştır. Dokununca kalkar, bir daha dokununca geri kapanır. Dört renk; şerit ya da kutu.",
+        "margin": "sınavdan önceki gece"
+      },
+      {
+        "id": "paper",
+        "title": "Her derse uygun kâğıt",
+        "text": "Çizgili, kareli, noktalı, düz ve Cornell. Milimetrik, nota kâğıdı, haftalık plan, ders programı, konu takibi ve deneme analizi de var. A4, A5 ya da Letter boyutunda, sekiz kapaktan biriyle.",
+        "margin": "derste Cornell iş görür"
+      },
+      {
+        "id": "move",
+        "title": "Eski defterlerin de gelsin",
+        "text": "GoodNotes ya da Notability'den her şeyi PDF olarak dışa aktar, ZIP'i ya da klasörü OpenLeaf'e gönder; her defter kendi klasörüne yerleşir. Eski el yazın sayfanın bir parçası olarak gelir, üstüne yazmaya devam edebilirsin.",
+        "margin": "tek ZIP, bitti"
+      }
+    ]
+  },
+  "extras": {
+    "heading": "Bunlar da var",
+    "items": [
+      "Yapışkan notlar, klavyeyle ya da elle",
+      "Kameradan fotoğraf, doğrudan sayfaya",
+      "Sayfa görünümü; sayfaları sürükleyip sırala",
+      "Fosforlu kalem ve kement",
+      "Düz çizgiler için cetvel",
+      "Apple Pencil Pro'yu sıkınca açılan hızlı menü",
+      "Açık ve koyu tema",
+      "Defter adlarında ve PDF metinlerinde arama"
+    ]
+  },
+  "quiz": {
+    "heading": "Sormadan önce",
+    "hint": "Bantlara dokun, kalksınlar.",
+    "reveal_all": "Hepsini kaldır",
+    "cover_all": "Yine kapat",
+    "tape_label": "Cevabı göster",
+    "tape_label_hide": "Cevabı gizle",
+    "soon": "yakında",
+    "items": [
+      {
+        "q": "Kaç para?",
+        "a": "Hiç. Reklam yok, abonelik yok, uygulama içi satın alma yok, bitince ödeme isteyen deneme süresi de yok.",
+        "soon": ""
+      },
+      {
+        "q": "Hesap açmam gerekiyor mu?",
+        "a": "Hayır. Uygulamayı aç, yazmaya başla.",
+        "soon": ""
+      },
+      {
+        "q": "Notlarım nerede duruyor?",
+        "a": "Senin iPad'inde. Otomatik yedeği açarsan bir kopyası da kendi iCloud'una ya da seçtiğin bir klasöre, örneğin Google Drive'a veya Dropbox'a gider. OpenLeaf'in sunucusu yok.",
+        "soon": ""
+      },
+      {
+        "q": "İki iPad'de kullanabilir miyim?",
+        "a": "Kendi iCloud'un üzerinden iPad'ler arası eşitleme hazırlanıyor. O gelene kadar yedekleyip geri yükleyerek defterlerini diğer iPad'e taşıyabilirsin.",
+        "soon": "yes"
+      },
+      {
+        "q": "Nasıl ücretsiz olabiliyor?",
+        "a": "OpenLeaf GPL-3.0 lisanslı, açık kaynak bir proje. Kodu GitHub'da; uygulamanın ne yaptığına herkes bakabilir.",
+        "soon": ""
+      },
+      {
+        "q": "Hangi dillerde var?",
+        "a": "Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca ve Brezilya Portekizcesi.",
+        "soon": ""
+      }
+    ]
+  },
+  "end": {
+    "heading": "İlk defterini aç",
+    "text": "Birkaç saniye sürer: bir kapak seç, bir kâğıt seç, yaz.",
+    "github": "Kodu GitHub'da incele",
+    "covers": [
+      "Keten yeşil",
+      "Keten",
+      "Keten lacivert",
+      "Deri",
+      "Kraft",
+      "Taş",
+      "Kâğıt",
+      "Bordo"
+    ]
+  },
+  "foot": {
+    "privacy": "Gizlilik",
+    "issues": "Soru ve hata bildirimi: GitHub Issues",
+    "license": "GPL-3.0 lisanslı özgür yazılım",
+    "made": "OpenLeaf'in Apple ile bir bağı yoktur. Apple Pencil ve iPad, Apple Inc.'in ticari markalarıdır."
+  },
+  "privacy": {
+    "meta": {
+      "title": "Gizlilik politikası · OpenLeaf",
+      "description": "OpenLeaf hiçbir kişisel veri toplamaz. Notların iPad'inde, istersen de kendi iCloud'unda durur.",
+      "og_title": "OpenLeaf gizlilik politikası",
+      "og_description": "OpenLeaf hiçbir kişisel veri toplamaz."
+    },
+    "heading": "Gizlilik politikası",
+    "updated": "Son güncelleme: 23 Kasım 2026",
+    "intro": "OpenLeaf hiçbir kişisel veri toplamaz, saklamaz ya da paylaşmaz. Geliştiricinin sunucusu yoktur; notlarını göremeyiz.",
+    "points": [
+      "Defterlerin, notların, çizimlerin ve eklediğin resimler kendi cihazında saklanır.",
+      "Otomatik yedek kapalı gelir. Açarsan defterlerin senin seçtiğin yere yedeklenir: kendi iCloud hesabına ya da Dosyalar'dan seçtiğin bir klasöre (örneğin Google Drive, Dropbox ya da OneDrive klasörü). Yedek yalnızca senin hesabında durur; geliştirici ona erişemez. Verinin iCloud'a ya da seçtiğin hizmete aktarılmasını Apple ya da o hizmetin kendi uygulaması yapar ve bu aktarım onların gizlilik politikasına tabidir. Otomatik yedeği istediğin zaman kapatabilirsin.",
+      "iPad eşitlemesi sonraki bir güncellemeyle gelecek. Kapalı gelecek; açarsan notların yalnızca kendi iCloud hesabındaki özel CloudKit veritabanına gider. Geliştirici bu veriye erişemez, istediğin zaman kapatabilirsin.",
+      "Uygulamada hesap, reklam, analiz ya da takip aracı yoktur. Otomatik yedeği açmadıysan uygulama internete hiçbir veri göndermez.",
+      "Kamera izni yalnızca sayfaya fotoğraf eklemek istediğinde kullanılır; fotoğraf yalnızca cihazındaki deftere kaydedilir.",
+      "Elle aldığın yedek dosyasını sen oluşturursun ve nereye kaydedeceğine sen karar verirsin."
+    ],
+    "site": "Bu site çerez kullanmaz ve ziyaretleri ölçmez. Yalnızca seçtiğin dili ve temayı kendi tarayıcında hatırlar.",
+    "questions": "Sorular için:",
+    "back": "OpenLeaf'e dön"
+  }
+}

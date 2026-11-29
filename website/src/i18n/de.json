@@ -1,0 +1,224 @@
+{
+  "meta": {
+    "title": "OpenLeaf: kostenlose Notizen mit der Hand fürs iPad",
+    "description": "Die Notiz-App für Schule und Studium auf dem iPad. Schreib mit dem Apple Pencil, arbeite direkt in PDFs, kleb Antworten ab und frag dich selbst ab. Ohne Werbung, ohne Abo, ohne Konto.",
+    "og_title": "OpenLeaf: kostenlose Notizen mit der Hand fürs iPad",
+    "og_description": "Schreib mit dem Apple Pencil, arbeite direkt in deinen PDFs und sortier alles in Ordner. Ohne Werbung, ohne Abo, ohne Konto."
+  },
+  "ui": {
+    "skip": "Zum Inhalt springen",
+    "lang_label": "Sprache",
+    "theme_label": "Zwischen hellem und dunklem Design wechseln",
+    "download": "Im App Store laden",
+    "download_short": "App laden",
+    "home": "OpenLeaf Startseite",
+    "langs": {
+      "en": "English",
+      "tr": "Türkçe",
+      "de": "Deutsch"
+    }
+  },
+  "hero": {
+    "words": [
+      "Dein",
+      "Heft",
+      "fürs",
+      "iPad.",
+      "Wirklich",
+      "kostenlos."
+    ],
+    "lede": "OpenLeaf ist eine Notiz-App zum Schreiben mit der Hand, gemacht für Schule und Studium. Schreib mit dem Apple Pencil, arbeite direkt in deinen PDFs und sortier alles in Ordner. Ohne Werbung, ohne Abo, ohne Konto.",
+    "secondary": "Beim Schreiben zusehen",
+    "fine": "Für iPads mit iPadOS 18 oder neuer.",
+    "margin": "probier's, zeichne hier"
+  },
+  "mock": {
+    "library": "Dokumente",
+    "favorites": "Favoriten",
+    "folders": "Ordner",
+    "search": "In Notizen suchen",
+    "page_title": "Zellmembran",
+    "lines": [
+      "Phospholipid-Doppelschicht",
+      "Proteine schwimmen darin",
+      "selektiv permeabel!",
+      "passiver vs. aktiver Transport"
+    ],
+    "sticky": "nach Ionenpumpen fragen",
+    "nb": [
+      "Biologie",
+      "Lineare Algebra",
+      "Geschichte",
+      "Wochenplan"
+    ],
+    "pdf_title": "Vorlesung 4: Photosynthese",
+    "pdf_points": [
+      "Lichtreaktion im Thylakoid",
+      "Calvin-Zyklus im Stroma",
+      "Ergebnis: Glukose und O₂"
+    ],
+    "pdf_note": "kommt dran!",
+    "pdf_title2": "Calvin-Zyklus",
+    "tape_title": "Begriffe",
+    "tape_terms": [
+      [
+        "Mitose",
+        "Zelle teilt sich in zwei"
+      ],
+      [
+        "Osmose",
+        "Wasser durch eine Membran"
+      ],
+      [
+        "Enzym",
+        "beschleunigt eine Reaktion"
+      ],
+      [
+        "ATP",
+        "Energie der Zelle"
+      ]
+    ],
+    "templates": [
+      "Liniert",
+      "Kariert",
+      "Gepunktet",
+      "Cornell",
+      "Notenlinien",
+      "Wochenplan"
+    ],
+    "import_file": "notizen-export.zip",
+    "import_done": "12 Hefte importiert"
+  },
+  "features": {
+    "heading": "So funktioniert's",
+    "items": [
+      {
+        "id": "write",
+        "title": "Wie auf Papier, nur mit Rückgängig",
+        "text": "Kugelschreiber, Füller, Bleistift und Pinsel, in jeder Stärke und in jeder der 16,7 Millionen Farben. Nur der Pencil schreibt: Deine Hand darf auf dem Display liegen, mit dem Finger scrollst du. Zweimal auf den Pencil tippen, und du radierst.",
+        "margin": "der Radierer nimmt nur, was er berührt"
+      },
+      {
+        "id": "pdf",
+        "title": "Schreib direkt auf deine Folien",
+        "text": "Importier ein PDF oder schick es aus einer anderen App mit „Öffnen in“. Schreib auf jede Seite und exportier das ganze Heft danach wieder als PDF. Bis zu 4-fach zoomen, die Seite bleibt scharf.",
+        "margin": "umblättern wie im Buch"
+      },
+      {
+        "id": "tape",
+        "title": "Antwort abkleben, selbst abfragen",
+        "text": "Kleb einen Streifen über eine Definition, eine Jahreszahl, eine Formel. Antippen, und er löst sich. Noch mal antippen, und er klebt wieder. Vier Farben, als Streifen oder Kasten.",
+        "margin": "für den Abend vor der Klausur"
+      },
+      {
+        "id": "paper",
+        "title": "Das passende Papier für jedes Fach",
+        "text": "Liniert, kariert, gepunktet, blanko und Cornell. Dazu Millimeterpapier, Notenlinien, Wochenplan, Stundenplan, Themenliste und eine Vorlage zum Auswerten von Probeklausuren. In A4, A5 oder Letter, mit acht Umschlägen zur Auswahl.",
+        "margin": "Cornell für die Vorlesung"
+      },
+      {
+        "id": "move",
+        "title": "Nimm deine alten Hefte mit",
+        "text": "Exportier alles aus GoodNotes oder Notability als PDF, schick die ZIP-Datei oder den Ordner an OpenLeaf, und jedes Heft landet in seinem Ordner. Deine alte Handschrift kommt als Teil der Seite mit, und du schreibst einfach darauf weiter.",
+        "margin": "eine ZIP, fertig"
+      }
+    ]
+  },
+  "extras": {
+    "heading": "Außerdem dabei",
+    "items": [
+      "Haftnotizen, getippt oder von Hand",
+      "Fotos aus der Kamera, direkt auf die Seite",
+      "Seitenübersicht, Seiten per Ziehen sortieren",
+      "Textmarker und Lasso",
+      "Lineal für gerade Linien",
+      "Schnellmenü per Drücken auf den Apple Pencil Pro",
+      "Helles und dunkles Design",
+      "Suche in Titeln und im Text deiner PDFs"
+    ]
+  },
+  "quiz": {
+    "heading": "Bevor du fragst",
+    "hint": "Tipp auf einen Streifen, dann löst er sich.",
+    "reveal_all": "Alle abziehen",
+    "cover_all": "Wieder abkleben",
+    "tape_label": "Antwort zeigen",
+    "tape_label_hide": "Antwort verbergen",
+    "soon": "bald",
+    "items": [
+      {
+        "q": "Was kostet das?",
+        "a": "Nichts. Keine Werbung, kein Abo, keine In-App-Käufe, keine Testphase, die irgendwann abläuft.",
+        "soon": ""
+      },
+      {
+        "q": "Brauche ich ein Konto?",
+        "a": "Nein. App öffnen und losschreiben.",
+        "soon": ""
+      },
+      {
+        "q": "Wo liegen meine Notizen?",
+        "a": "Auf deinem iPad. Wenn du das automatische Backup einschaltest, landet eine Kopie zusätzlich in deiner eigenen iCloud oder in einem Ordner deiner Wahl, etwa bei Google Drive oder Dropbox. Einen OpenLeaf-Server gibt es nicht.",
+        "soon": ""
+      },
+      {
+        "q": "Geht das auch auf zwei iPads?",
+        "a": "Der Abgleich zwischen deinen iPads über deine eigene iCloud ist in Arbeit. Bis dahin bringst du deine Hefte per Backup und Wiederherstellen aufs andere iPad.",
+        "soon": "yes"
+      },
+      {
+        "q": "Wieso ist das kostenlos?",
+        "a": "OpenLeaf ist Open Source unter der GPL-3.0. Der Code liegt auf GitHub, also kann jeder nachsehen, was die App macht.",
+        "soon": ""
+      },
+      {
+        "q": "Welche Sprachen gibt es?",
+        "a": "Deutsch, Englisch, Türkisch, Spanisch, Französisch, Italienisch und brasilianisches Portugiesisch.",
+        "soon": ""
+      }
+    ]
+  },
+  "end": {
+    "heading": "Fang dein erstes Heft an",
+    "text": "Dauert ein paar Sekunden: Umschlag aussuchen, Papier aussuchen, schreiben.",
+    "github": "Code auf GitHub ansehen",
+    "covers": [
+      "Leinen grün",
+      "Leinen",
+      "Leinen marine",
+      "Leder",
+      "Kraft",
+      "Stein",
+      "Papier",
+      "Bordeaux"
+    ]
+  },
+  "foot": {
+    "privacy": "Datenschutz",
+    "issues": "Fragen und Fehler: GitHub Issues",
+    "license": "Freie Software unter der GPL-3.0",
+    "made": "OpenLeaf steht in keiner Verbindung zu Apple. Apple Pencil und iPad sind Marken der Apple Inc."
+  },
+  "privacy": {
+    "meta": {
+      "title": "Datenschutzerklärung · OpenLeaf",
+      "description": "OpenLeaf erhebt keine personenbezogenen Daten. Deine Notizen bleiben auf deinem iPad und, wenn du willst, in deiner eigenen iCloud.",
+      "og_title": "OpenLeaf Datenschutzerklärung",
+      "og_description": "OpenLeaf erhebt keine personenbezogenen Daten."
+    },
+    "heading": "Datenschutzerklärung",
+    "updated": "Zuletzt aktualisiert: 23. November 2026",
+    "intro": "OpenLeaf erhebt, speichert und teilt keine personenbezogenen Daten. Der Entwickler betreibt keinen Server und kann deine Notizen nicht sehen.",
+    "points": [
+      "Deine Hefte, Notizen, Zeichnungen und Bilder werden auf deinem Gerät gespeichert.",
+      "Das automatische Backup ist anfangs ausgeschaltet. Wenn du es einschaltest, werden deine Hefte dort gesichert, wo du es festlegst: in deinem eigenen iCloud-Konto oder in einem Ordner, den du in der Dateien-App auswählst (zum Beispiel ein Ordner von Google Drive, Dropbox oder OneDrive). Das Backup bleibt in deinem eigenen Konto; der Entwickler hat keinen Zugriff darauf. Die Übertragung zu iCloud oder zum gewählten Dienst übernimmt Apple bzw. die App dieses Dienstes, und dafür gelten deren Datenschutzbestimmungen. Du kannst das automatische Backup jederzeit ausschalten.",
+      "Der Abgleich zwischen iPads kommt mit einem späteren Update. Er ist dann anfangs ausgeschaltet. Wenn du ihn einschaltest, gehen deine Notizen nur in die private CloudKit-Datenbank deines eigenen iCloud-Kontos; der Entwickler hat keinen Zugriff darauf, und du kannst ihn jederzeit ausschalten.",
+      "Die App hat keine Konten, keine Werbung, keine Analyse- und keine Tracking-Werkzeuge. Solange du das automatische Backup nicht einschaltest, sendet die App keine Daten ins Internet.",
+      "Die Kamera wird nur benutzt, wenn du ein Foto auf eine Seite setzen möchtest; das Foto wird nur in deinem Heft auf deinem Gerät gespeichert.",
+      "Manuelle Backup-Dateien erstellst du selbst und speicherst sie, wo du möchtest."
+    ],
+    "site": "Diese Website setzt keine Cookies und misst keine Besuche. Sie merkt sich nur deine Sprache und dein Design in deinem eigenen Browser.",
+    "questions": "Fragen:",
+    "back": "Zurück zu OpenLeaf"
+  }
+}

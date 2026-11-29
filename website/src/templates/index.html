@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+{{> head}}
+</head>
+<body data-page="home">
+{{> bar}}
+<main id="main">
+
+  <!-- Açılış: kendi kendine yazılan defter sayfası -->
+  <section class="hero" id="top">
+    <div class="sheet hero-sheet">
+      <canvas class="doodle" aria-hidden="true"></canvas>
+      <div class="hero-copy">
+        <h1 class="hand hero-title">{{#each hero.words}}<span class="w"><span>{{.}}</span></span> {{/each}}</h1>
+        <p class="lede">{{hero.lede}}</p>
+        <div class="actions">
+          <a class="btn btn-ink" href="https://apps.apple.com/app/id6832556915">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+            <span>{{ui.download}}</span>
+          </a>
+          <a class="btn btn-line" href="#how">{{hero.secondary}}</a>
+        </div>
+        <p class="fine">{{hero.fine}}</p>
+      </div>
+      <p class="margin-note hand hero-margin" aria-hidden="true">{{hero.margin}}</p>
+
+      <div class="hero-device">
+        <div class="ipad" aria-hidden="true">
+          <div class="screen app">
+            <div class="app-top">
+              <span class="chev">‹ {{mock.library}}</span>
+              <span class="app-title"><b>{{mock.page_title}}</b><i>{{mock.nb.0}}</i></span>
+              <span class="app-icons"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="app-tools">
+              <i class="tool on"></i><i class="tool"></i><i class="tool"></i><i class="tool"></i>
+              <b class="sep"></b>
+              <i class="dot c1 on"></i><i class="dot c2"></i><i class="dot c3"></i><i class="dot c4"></i><i class="dot c5"></i><i class="dot rainbow"></i>
+            </div>
+            <div class="page lined margin">
+              <div class="ink ink-title"><span class="rv"><span>{{mock.page_title}}</span></span></div>
+              {{#each mock.lines}}<div class="ink ink-line l{{@n}}"><span class="rv"><span>{{.}}</span></span></div>{{/each}}
+              <span class="hl-mark"></span>
+              <div class="sticky-note"><span>{{mock.sticky}}</span></div>
+            </div>
+            <svg class="pencil" viewBox="0 0 40 300"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1f1ef"/><stop offset="1" stop-color="#d9d9d4"/></linearGradient></defs><path d="M20 0 L28 34 H12 Z" fill="#cfcfca"/><path d="M20 0 L23 12 H17 Z" fill="#555"/><rect x="12" y="34" width="16" height="262" rx="3" fill="url(#pg)"/><rect x="12" y="250" width="16" height="3" fill="#d4d4cf"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Özellikler: yapışkan iPad sahnesi, yanında kaydıkça değişen bölümler -->
+  <section class="how" id="how" aria-labelledby="how-h">
+    <h2 class="hand section-title" id="how-h">{{features.heading}}</h2>
+    <div class="how-grid">
+      <div class="stage-wrap">
+        <div class="stage">
+          <div class="ipad" aria-hidden="true">
+            <div class="screen app">
+
+              <div class="scene s-write" data-scene="write">
+                <div class="app-top"><span class="chev">‹ {{mock.library}}</span><span class="app-title"><b>{{mock.nb.1}}</b><i>{{mock.library}}</i></span><span class="app-icons"><i></i><i></i><i></i></span></div>
+                <div class="app-tools">
+                  <i class="tool t1 on"></i><i class="tool t2"></i><i class="tool t3"></i><i class="tool t4"></i>
+                  <b class="sep"></b>
+                  <i class="dot c1 on"></i><i class="dot c2"></i><i class="dot c3"></i><i class="dot c4"></i><i class="dot c5"></i><i class="dot rainbow"></i>
+                  <span class="tool-ring"></span>
+                </div>
+                <div class="palette">{{#each mock.templates}}<i></i><i></i><i></i><i></i>{{/each}}</div>
+                <div class="page grid-paper">
+                  <div class="math">
+                    <div class="ink m1"><span class="rv"><span>A = [ 2 1 ; 1 3 ]</span></span></div>
+                    <div class="ink m2 blue"><span class="rv"><span>det(A) = 2·3 − 1·1 = 5</span></span></div>
+                    <div class="ink m3 green"><span class="rv"><span>λ² − 5λ + 5 = 0</span></span></div>
+                  </div>
+                  <span class="eraser"></span>
+                </div>
+              </div>
+
+              <div class="scene s-pdf" data-scene="pdf">
+                <div class="app-top"><span class="chev">‹ {{mock.library}}</span><span class="app-title"><b>{{mock.pdf_title}}</b><i>PDF</i></span><span class="app-icons"><i></i><i></i><i></i></span></div>
+                <div class="book">
+                  <div class="slide slide-2">
+                    <b>{{mock.pdf_title2}}</b>
+                    <div class="cycle"><i></i><i></i><i></i></div>
+                  </div>
+                  <div class="slide slide-1">
+                    <b>{{mock.pdf_title}}</b>
+                    <ul>{{#each mock.pdf_points}}<li>{{.}}</li>{{/each}}</ul>
+                    <span class="circle"><span class="rv"><span></span></span></span>
+                    <div class="ink red note"><span class="rv"><span>← {{mock.pdf_note}}</span></span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="scene s-tape" data-scene="tape">
+                <div class="app-top"><span class="chev">‹ {{mock.library}}</span><span class="app-title"><b>{{mock.tape_title}}</b><i>{{mock.nb.0}}</i></span><span class="app-icons"><i></i><i></i><i></i></span></div>
+                <div class="page lined margin terms">
+                  <div class="ink term-h"><span>{{mock.tape_title}}</span></div>
+                  <div class="term"><span class="ink k">{{mock.tape_terms.0.0}}</span><span class="ink d">{{mock.tape_terms.0.1}}</span><i class="mtape y"></i></div>
+                  <div class="term"><span class="ink k">{{mock.tape_terms.1.0}}</span><span class="ink d">{{mock.tape_terms.1.1}}</span><i class="mtape g"></i></div>
+                  <div class="term"><span class="ink k">{{mock.tape_terms.2.0}}</span><span class="ink d">{{mock.tape_terms.2.1}}</span><i class="mtape p"></i></div>
+                  <div class="term"><span class="ink k">{{mock.tape_terms.3.0}}</span><span class="ink d">{{mock.tape_terms.3.1}}</span><i class="mtape b"></i></div>
+                  <span class="tap"></span>
+                </div>
+              </div>
+
+              <div class="scene s-paper" data-scene="paper">
+                <div class="app-top"><span class="chev">‹ {{mock.library}}</span><span class="app-title"><b>{{mock.nb.3}}</b><i>A4</i></span><span class="app-icons"><i></i><i></i><i></i></span></div>
+                <div class="papers">
+                  <div class="pp p-lined"></div>
+                  <div class="pp p-grid"></div>
+                  <div class="pp p-dots"></div>
+                  <div class="pp p-cornell"></div>
+                  <div class="pp p-music"></div>
+                  <div class="pp p-week"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="pp-labels">{{#each mock.templates}}<span>{{.}}</span>{{/each}}</div>
+                </div>
+              </div>
+
+              <div class="scene s-move" data-scene="move">
+                <div class="lib">
+                  <aside class="lib-side">
+                    <b>OpenLeaf</b>
+                    <span class="on">{{mock.library}}</span>
+                    <span>{{mock.favorites}}</span>
+                    <em>{{mock.folders}}</em>
+                    <span>{{mock.nb.0}}</span>
+                    <span>{{mock.nb.1}}</span>
+                    <span>{{mock.nb.2}}</span>
+                  </aside>
+                  <div class="lib-main">
+                    <div class="lib-search">{{mock.search}}</div>
+                    <div class="lib-grid">
+                      <i class="cv cv-ketenYesil"><b>{{mock.nb.0}}</b></i>
+                      <i class="cv cv-kraft"><b>{{mock.nb.1}}</b></i>
+                      <i class="cv cv-bordo new"><b>{{mock.nb.2}}</b></i>
+                      <i class="cv cv-ketenLacivert new"><b>{{mock.nb.3}}</b></i>
+                      <i class="cv cv-deri new"><b>{{mock.nb.0}} 2</b></i>
+                      <i class="cv cv-tas new"><b>{{mock.nb.2}} 2</b></i>
+                    </div>
+                  </div>
+                  <div class="zip"><span class="zip-icon"><i></i></span><span class="zip-name">{{mock.import_file}}</span></div>
+                  <div class="toast">✓ {{mock.import_done}}</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <ol class="stage-dots" aria-hidden="true">{{#each features.items}}<li data-for="{{id}}"></li>{{/each}}</ol>
+        </div>
+      </div>
+
+      <div class="chapters">
+        {{#each features.items}}
+        <article class="chapter" id="{{id}}" data-scene="{{id}}">
+          <h3>{{title}}</h3>
+          <p>{{text}}</p>
+          <p class="margin-note hand">{{margin}}</p>
+        </article>
+        {{/each}}
+      </div>
+    </div>
+  </section>
+
+  <!-- Küçük özellikler: el yazısıyla işaretlenen liste -->
+  <section class="extras" id="extras" aria-labelledby="extras-h">
+    <div class="sheet list-sheet">
+      <h2 class="hand section-title" id="extras-h">{{extras.heading}}</h2>
+      <ul class="checks">
+        {{#each extras.items}}<li><svg class="box" viewBox="0 0 28 28" aria-hidden="true"><path class="bx" d="M4 5.5c6-1 13-.8 19.5-.3.6 6 .4 12.4-.2 18.3-6.4.6-12.9.7-19 .1C3.6 17.6 3.6 11.4 4 5.5Z"/><g class="tick-wrap"><path class="tick" d="M7.5 14.5c2 1.6 3.3 3.4 4.6 5.6C14.8 13.6 18.6 8.6 25 3.6"/></g></svg><span>{{.}}</span></li>{{/each}}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Sık sorulanlar: cevaplar bantın altında -->
+  <section class="quiz" id="quiz" aria-labelledby="quiz-h">
+    <div class="quiz-head">
+      <h2 class="hand section-title" id="quiz-h">{{quiz.heading}}</h2>
+      <p class="hint">{{quiz.hint}}</p>
+      <button class="btn btn-line btn-small peel-all" type="button" data-show="{{quiz.reveal_all}}" data-hide="{{quiz.cover_all}}">{{quiz.reveal_all}}</button>
+    </div>
+    <dl class="qa">
+      {{#each quiz.items}}
+      <div class="qa-item" data-soon="{{soon}}">
+        <dt class="hand">{{q}}<span class="soon">{{quiz.soon}}</span></dt>
+        <dd>
+          <span class="answer">{{a}}</span>
+          <button class="tape tape-{{@n}}" type="button" aria-expanded="false" aria-label="{{quiz.tape_label}}: {{q}}" data-show="{{quiz.tape_label}}" data-hide="{{quiz.tape_label_hide}}"></button>
+        </dd>
+      </div>
+      {{/each}}
+    </dl>
+  </section>
+
+  <!-- Kapanış: kapaklar yelpaze gibi açılır -->
+  <section class="start" id="start" aria-labelledby="start-h">
+    <div class="covers" aria-hidden="true">
+      {{#each end.covers}}<div class="cover cover-{{@n}}"><span class="label">{{.}}</span></div>{{/each}}
+    </div>
+    <div class="start-copy">
+      <h2 class="hand section-title" id="start-h">{{end.heading}}</h2>
+      <p>{{end.text}}</p>
+      <div class="actions">
+        <a class="btn btn-ink" href="https://apps.apple.com/app/id6832556915">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+          <span>{{ui.download}}</span>
+        </a>
+        <a class="btn btn-line" href="https://github.com/biggypanda/openleaf">{{end.github}}</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+{{> foot}}
+<script src="/assets/vendor/gsap.min.js" defer></script>
+<script src="/assets/vendor/ScrollTrigger.min.js" defer></script>
+<script src="/assets/js/site.js?v={{v}}" defer></script>
+</body>
+</html>
