@@ -200,9 +200,11 @@ struct Notebook: Identifiable, Codable, Equatable {
     var pdfAspect: Double?
     /// Bulunduğu klasör (yoksa klasörsüz)
     var folder: UUID? = nil
+    /// Kilitliyse açmak, paylaşmak ve çoğaltmak Face ID / parola ister; içeriği küçük resimde ve aramada görünmez
+    var locked = false
 
     enum CodingKeys: String, CodingKey {
-        case id, title, subtitle, kind, cover, paper, size, pages, favorite, trashed, created, modified, pdfFile, pdfAspect, folder
+        case id, title, subtitle, kind, cover, paper, size, pages, favorite, trashed, created, modified, pdfFile, pdfAspect, folder, locked
     }
 
     /// Kanonik sayfa boyutu (genişlik 768 pt)
@@ -243,6 +245,7 @@ extension Notebook {
         pdfFile = try c.decodeIfPresent(String.self, forKey: .pdfFile)
         pdfAspect = try c.decodeIfPresent(Double.self, forKey: .pdfAspect)
         folder = try c.decodeIfPresent(UUID.self, forKey: .folder)
+        locked = try c.decodeIfPresent(Bool.self, forKey: .locked) ?? false
     }
 
 }
@@ -368,7 +371,8 @@ final class Library {
     func matches(_ nb: Notebook, _ query: String) -> Bool {
         if query.isEmpty { return true }
         if nb.title.localizedStandardContains(query) || nb.subtitle.localizedStandardContains(query) { return true }
-        return nb.kind == .pdf && searchText(nb.id).localizedStandardContains(query)
+        // Kilitli defterin içeriği aramada kullanılmaz; yalnızca adıyla bulunur
+        return nb.kind == .pdf && !nb.locked && searchText(nb.id).localizedStandardContains(query)
     }
 
     func searchText(_ id: UUID) -> String {

@@ -24,6 +24,8 @@ struct SyncNotebookMeta: Codable, Equatable {
     var pdfFile: String?
     var pdfHash: String?
     var pageOrder: [UUID]
+    /// Yalnızca kilitliyse yazılır (true); eski kayıtlarda yoktur, kilitsiz sayılır
+    var locked: Bool?
 }
 
 /// Sayfanın eşitlenen üst verisi; mürekkep yalnızca özetiyle (`inkHash`) temsil edilir
@@ -185,6 +187,7 @@ enum SyncMerge {
         m.pdfAspect = pick(base, \.pdfAspect, local, server, preferLocal: pl)
         m.pdfFile = pick(base, \.pdfFile, local, server, preferLocal: pl)
         m.pdfHash = pick(base, \.pdfHash, local, server, preferLocal: pl)
+        m.locked = pick(base, \.locked, local, server, preferLocal: pl)
         m.pageOrder = mergeOrder(base: base?.pageOrder ?? [], local: local.pageOrder, server: server.pageOrder)
         m.modified = max(local.modified, server.modified)
         return m
