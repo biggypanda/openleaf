@@ -56,7 +56,7 @@ enum CoverStyle: String, Codable, CaseIterable, Identifiable {
 
 enum PaperStyle: String, Codable, CaseIterable, Identifiable {
     case cizgili, kareli, noktali, bos
-    case cornell, milimetrik, nota, haftalik, dersProgrami, konuTakip, denemeAnalizi
+    case cornell, milimetrik, seyes, nota, haftalik, dersProgrami, konuTakip, denemeAnalizi
     var id: String { rawValue }
     var name: String {
         switch self {
@@ -66,6 +66,7 @@ enum PaperStyle: String, Codable, CaseIterable, Identifiable {
         case .bos: String(localized: "Boş")
         case .cornell: String(localized: "Cornell")
         case .milimetrik: String(localized: "Milimetrik")
+        case .seyes: String(localized: "Seyès")
         case .nota: String(localized: "Nota")
         case .haftalik: String(localized: "Haftalık plan")
         case .dersProgrami: String(localized: "Ders programı")

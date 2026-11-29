@@ -44,6 +44,33 @@ enum PaperPattern {
                 y += step
             }
             fill(p, Y.paperLineUI.withAlphaComponent(1))
+        case .seyes:
+            // Fransız okul kâğıdı: 8 mm kareler; her karede 2 mm arayla üç ince yatay çizgi.
+            // Dikey çizgiler ve yazı alanı kırmızı kenar çizgisinin sağında başlar.
+            let mm = 768 / 210 * s
+            let big = 8 * mm, small = 2 * mm
+            let marginX = r.minX + 3 * big
+            let top = r.minY + 3 * big
+            let rows = max(1, Int((r.maxY - 1.5 * big - top) / big))
+            let bottom = top + CGFloat(rows) * big
+            var minor = Path(), major = Path()
+            for i in 0...(rows * 4) {
+                let y = top + CGFloat(i) * small
+                if i % 4 == 0 {
+                    major.move(to: CGPoint(x: r.minX, y: y)); major.addLine(to: CGPoint(x: r.maxX, y: y))
+                } else {
+                    minor.move(to: CGPoint(x: r.minX, y: y)); minor.addLine(to: CGPoint(x: r.maxX, y: y))
+                }
+            }
+            var x = marginX + big
+            while x < r.maxX - 1 {
+                major.move(to: CGPoint(x: x, y: top)); major.addLine(to: CGPoint(x: x, y: bottom)); x += big
+            }
+            stroke(minor, Y.seyesMinorUI, max(0.35, 0.6 * s))
+            stroke(major, Y.seyesMajorUI, max(0.5, 0.9 * s))
+            var m = Path()
+            m.move(to: CGPoint(x: marginX, y: r.minY)); m.addLine(to: CGPoint(x: marginX, y: r.maxY))
+            stroke(m, Y.seyesMarginUI, max(0.6, 1.2 * s))
         case .bos:
             break
         default:

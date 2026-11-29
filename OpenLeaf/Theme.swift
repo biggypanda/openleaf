@@ -96,6 +96,10 @@ enum Y {
     /// Şablonlarda: soluk yardımcı çizgi, belirgin tablo/bölme çizgisi ve başlık yazısı
     static let paperLineFaintUI = UIColor.dyn(0xD9E0DC, 0x37403B, 0.55, 0.55)
     static let paperRuleUI = UIColor.dyn(0xB4C0BA, 0x4C5852)
+    /// Seyès (Fransız okul kâğıdı): mor-mavi ana çizgiler ve aradaki soluk yardımcı çizgiler
+    static let seyesMajorUI = UIColor.dyn(0xA6AFD6, 0x4A5170)
+    static let seyesMinorUI = UIColor.dyn(0xCCD2EC, 0x363B50)
+    static let seyesMarginUI = UIColor.dyn(0xE39A9A, 0x7A4848)
     static let paperTextUI = UIColor.dyn(0x8E9189, 0x7F7B70)
 
     // Metin

@@ -137,6 +137,7 @@ struct PaperSwatch: View {
             case _ where style.isLayout: size.width / 768
             case .nota: 0.2
             case .milimetrik: 0.6
+            case .seyes: 0.3
             default: 0.35
             }
             PaperPattern.draw(style, in: CGRect(origin: .zero, size: size), scale: scale) { path, color, width in
