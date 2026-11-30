@@ -129,6 +129,8 @@ struct DocumentView: View {
     @State private var exitHintID = 0
     /// Varsayılan: parmak çizmez (sayfayı kaydırır ve tek parmakla sayfa çevirir), yalnızca Pencil çizer
     @AppStorage("kalem.sadecePencil") private var pencilOnly = true
+    /// Sayfalar kitap gibi yana değil, sayfanın sonundan çekilerek dikey geçilir
+    @AppStorage("sayfa.dikeyGecis") private var verticalPaging = false
     /// Araç çubuğu varsayılan olarak açık; üst çubuktaki düğmeyle gizlenip geri açılır ve tercih hatırlanır
     // @AppStorage değişikliği withAnimation'ı taşımadığı için görünürlük @State'te tutulur, tercih ayrıca kaydedilir
     @State private var toolbarHidden = UserDefaults.standard.bool(forKey: "aracCubugu.gizli")
@@ -483,6 +485,8 @@ struct DocumentView: View {
                 .accessibilityLabel("Diğer seçenekler")
                 .popover(isPresented: $showMore, arrowEdge: .top) {
                     MoreMenu(pencilOnly: $pencilOnly,
+                             verticalPaging: $verticalPaging,
+                             showsPaging: nb.isPaged,
                              favorite: nb.favorite,
                              canDeletePage: nb.isPaged && nb.pages.count > 1,
                              toggleFavorite: { library.update(id) { $0.favorite.toggle() } },
@@ -660,7 +664,10 @@ struct DocumentView: View {
                     savePageGone(notebookID, pid, data)
                 }
             },
-            onPageGoneSave: { pid, data in savePageGone(notebookID, pid, data) }
+            onPageGoneSave: { pid, data in savePageGone(notebookID, pid, data) },
+            verticalPaging: verticalPaging && nb.isPaged,
+            hasNextPage: p < nb.pages.count - 1,
+            hasPreviousPage: p > 0
         )
     }
 
@@ -1259,6 +1266,8 @@ extension ToolMenu {
 /// Belge üst çubuğundaki "Diğer" paneli
 struct MoreMenu: View {
     @Binding var pencilOnly: Bool
+    @Binding var verticalPaging: Bool
+    var showsPaging: Bool
     var favorite: Bool
     var canDeletePage: Bool
     var toggleFavorite: () -> Void
@@ -1270,6 +1279,20 @@ struct MoreMenu: View {
             }
             .tint(Y.accent)
             .padding(.vertical, 10)
+            if showsPaging {
+                Divider()
+                Toggle(isOn: $verticalPaging) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label("Dikey sayfa geçişi", systemImage: "arrow.up.arrow.down")
+                        Text("Sayfanın sonundan yukarı çekince sonraki sayfa açılır")
+                            .font(.caption)
+                            .foregroundStyle(Y.ink3)
+                            .padding(.leading, 30)
+                    }
+                }
+                .tint(Y.accent)
+                .padding(.vertical, 10)
+            }
             Divider()
             Button(action: toggleFavorite) {
                 Label(favorite ? String(localized: "Favorilerden çıkar") : String(localized: "Favorilere ekle"), systemImage: favorite ? "star.slash" : "star")
