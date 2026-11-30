@@ -258,6 +258,7 @@ extension Library {
             drawingCache.set(k, ink)
             store.writeDrawing(m.notebook, m.id, ink)
             remoteInkVersion[m.id, default: 0] += 1
+            scheduleInkIndex(m.notebook)
         }
         persistRemote()
         patchSync(notebook: m.notebook)

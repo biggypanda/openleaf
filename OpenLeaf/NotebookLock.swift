@@ -2,22 +2,20 @@ import SwiftUI
 import LocalAuthentication
 
 /// Tek defter kilidi. Kilitli defteri açmak, PDF olarak paylaşmak, çoğaltmak ya da kilidini kaldırmak
-/// Face ID, Touch ID veya iPad parolası ister. Açık kalma süresi yoktur: defterden çıkınca ya da
+/// Face ID, Touch ID veya iPad parolası ister (OpenLeaf PIN'i açıksa yalnızca PIN). Açık kalma süresi yoktur: defterden çıkınca ya da
 /// uygulama arka plana geçince yeniden sorulur.
 enum NotebookLock {
-    /// Cihazda bir parola ayarlı mı (yoksa kilit kurulamaz)
-    static var available: Bool {
-        LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+    /// Kilit kurulabilir mi: OpenLeaf PIN'i açık ya da cihazda bir parola ayarlı
+    @MainActor static var available: Bool {
+        PinGate.shared.usesPIN || LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
     }
 
     static let unavailableMessage = String(localized: "Defter kilidi için iPad'de bir parola ayarlı olmalı. iPad Ayarları'ndan bir parola ekleyebilirsin.")
 
     /// Doğrulama başarılı olursa `done` ana iş parçacığında çalışır; vazgeçilirse hiçbir şey olmaz.
-    static func authenticate(_ reason: String, _ done: @escaping @MainActor () -> Void) {
-        LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, _ in
-            guard ok else { return }
-            Task { @MainActor in done() }
-        }
+    /// OpenLeaf PIN'i açıksa yalnızca PIN sorulur.
+    @MainActor static func authenticate(_ reason: String, _ done: @escaping @MainActor () -> Void) {
+        PinGate.shared.authenticate(reason, done)
     }
 }
 

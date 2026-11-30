@@ -46,7 +46,7 @@ struct BackupEngine {
     static let infoName = "cihaz.json"
     static let notebooksName = "Defterler"
     /// Yedeğe alınmayan dosyalar (geri yüklenince yeniden üretilir)
-    static let skipped: Set<String> = ["thumb.png"]
+    static let skipped: Set<String> = ["thumb.png", NotebookStore.inkIndexName]
 
     /// Yerel depo kökü (Belgeler/OpenLeaf)
     let source: URL

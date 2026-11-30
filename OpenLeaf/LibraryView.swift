@@ -12,6 +12,8 @@ struct LibraryView: View {
     /// İCloud'daki eşitleme verisini silme onayı (menünün dışında gösterilir)
     @State private var confirmSyncDelete = false
     @State private var lockError: String?
+    /// OpenLeaf PIN'i açılmadan önce ne yaptığını anlatan pencere
+    @State private var showPinInfo = false
     @Environment(\.scenePhase) private var scenePhase
     /// Açık kilitli defter, uygulama arka plana geçtiği için yeniden kilitlendi
     @State private var docRelocked = false
@@ -156,6 +158,12 @@ struct LibraryView: View {
         // Ana ekran kısayolu: uygulama açıkken gelen ya da uygulamayı başlatan
         .onReceive(NotificationCenter.default.publisher(for: QuickAction.received)) { _ in handleQuickAction() }
         .task { handleQuickAction() }
+        .alert(Text(verbatim: "OpenLeaf PIN"), isPresented: $showPinInfo) {
+            Button("PIN belirle") { PinGate.shared.enable() }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Uygulama kilidi ve kilitli defterler 6 haneli bir PIN ile açılır. Face ID ve iPad parolası bu kilitleri açamaz. PIN'i unutursan iPad parolanla sıfırlayabilirsin; o zaman kilitler yeniden iPad parolasıyla açılır.")
+        }
         .alert("Kilit kurulamadı", isPresented: Binding(get: { lockError != nil }, set: { if !$0 { lockError = nil } })) {
             Button("Tamam", role: .cancel) {}
         } message: {
@@ -221,10 +229,7 @@ struct LibraryView: View {
             whatsNewSeen = WhatsNew.version
             considerBackupPrompts()
         }) {
-            WhatsNew {
-                // Pencere kapanırken yenisi açılamıyor: bir an bekle
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showGuide = true }
-            }
+            WhatsNew()
         }
         .sheet(isPresented: $showGuide) {
             MigrationGuide {
@@ -387,6 +392,16 @@ struct LibraryView: View {
                     Toggle(isOn: Binding(get: { appLock.enabled },
                                          set: { on in appLock.setEnabled(on) { lockError = $0 } })) {
                         Label("\(AppLock.methodName) ile kilitle", systemImage: "lock")
+                    }
+                    Toggle(isOn: Binding(get: { PinGate.shared.usesPIN },
+                                         set: { on in if on { showPinInfo = true } else { PinGate.shared.disable() } })) {
+                        Label("OpenLeaf PIN kullan", systemImage: "circle.grid.3x3")
+                        Text("Face ID ve iPad parolası yerine")
+                    }
+                    if PinGate.shared.usesPIN {
+                        Button { PinGate.shared.change() } label: {
+                            Label("PIN'i değiştir…", systemImage: "key")
+                        }
                     }
                     Divider()
                     Button { showOnboarding = true } label: {
