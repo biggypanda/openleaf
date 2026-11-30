@@ -930,6 +930,87 @@ final class OpenLeafCanvas: PKCanvasView {
         }
     }
 
+    /// Dikey sayfa geçişi: sonraki/önceki sayfa var mı (kapalıysa nil)
+    var pullPaging: (next: Bool, previous: Bool)? {
+        didSet { updatePullHints() }
+    }
+    /// Sayfa değişmesi için sayfanın sonundan (başından) ötesine çekilmesi gereken mesafe
+    static let pullThreshold: CGFloat = 80
+    private lazy var nextHint = makePullHint(String(localized: "Sonraki sayfa"), symbol: "chevron.up")
+    private lazy var previousHint = makePullHint(String(localized: "Önceki sayfa"), symbol: "chevron.down")
+
+    private func makePullHint(_ text: String, symbol: String) -> UILabel {
+        let l = UILabel()
+        let font = UIFont.preferredFont(forTextStyle: .subheadline)
+        let s = NSMutableAttributedString()
+        if let img = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(font: font)) {
+            s.append(NSAttributedString(attachment: NSTextAttachment(image: img.withTintColor(.secondaryLabel, renderingMode: .alwaysOriginal))))
+            s.append(NSAttributedString(string: "  "))
+        }
+        s.append(NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: UIColor.secondaryLabel]))
+        l.attributedText = s
+        l.sizeToFit()
+        l.alpha = 0
+        l.isUserInteractionEnabled = false
+        l.isAccessibilityElement = false
+        addSubview(l)
+        return l
+    }
+
+    /// Sayfanın sonundan ve başından ne kadar ötesine çekildiği
+    private func overscroll() -> (top: CGFloat, bottom: CGFloat) {
+        let inset = adjustedContentInset
+        let maxY = max(contentSize.height + inset.bottom - bounds.height, -inset.top)
+        return (-inset.top - contentOffset.y, contentOffset.y - maxY)
+    }
+
+    /// Bırakınca gidilecek sayfa yönü: +1 sonraki, -1 önceki, nil kalınır
+    func pullStep() -> Int? {
+        guard let p = pullPaging else { return nil }
+        let o = overscroll()
+        if p.next, o.bottom >= Self.pullThreshold { return 1 }
+        if p.previous, o.top >= Self.pullThreshold { return -1 }
+        return nil
+    }
+
+    /// Çekme ipuçları sayfanın hemen altında/üstünde, yalnızca çekilirken görünen boşlukta durur;
+    /// çekme mesafesine göre belirginleşir
+    private func updatePullHints() {
+        guard let p = pullPaging else {
+            if nextHint.alpha != 0 { nextHint.alpha = 0 }
+            if previousHint.alpha != 0 { previousHint.alpha = 0 }
+            return
+        }
+        let o = overscroll(), inset = adjustedContentInset
+        let midX = contentOffset.x + bounds.width / 2
+        let bottomEdge = max(contentSize.height + inset.bottom, bounds.height - inset.top)
+        nextHint.center = CGPoint(x: midX, y: bottomEdge + Self.pullThreshold / 2)
+        previousHint.center = CGPoint(x: midX, y: -inset.top - Self.pullThreshold / 2)
+        nextHint.alpha = p.next ? min(1, max(0, o.bottom / Self.pullThreshold)) : 0
+        previousHint.alpha = p.previous ? min(1, max(0, o.top / Self.pullThreshold)) : 0
+    }
+
+    /// Dikey sayfa geçişi: eski sayfa yukarı (ileri) ya da aşağı (geri) kayar, yenisi öbür kenardan gelir
+    func animatePageSlide(forward: Bool, swapContent: @escaping () -> Void) {
+        curl?.finish()
+        guard let host = superview, let old = snapshotView(afterScreenUpdates: false) else { swapContent(); return }
+        transform = .identity
+        old.frame = frame
+        host.insertSubview(old, aboveSubview: self)
+        swapContent()
+        if UIAccessibility.isReduceMotionEnabled {
+            UIView.animate(withDuration: 0.25, animations: { old.alpha = 0 }, completion: { _ in old.removeFromSuperview() })
+            return
+        }
+        let h = bounds.height
+        transform = CGAffineTransform(translationX: 0, y: forward ? h : -h)
+        UIView.animate(withDuration: 0.4, delay: 0, usingSpringWithDamping: 0.92, initialSpringVelocity: 0,
+                       options: [.allowUserInteraction]) {
+            self.transform = .identity
+            old.transform = CGAffineTransform(translationX: 0, y: forward ? -h : h)
+        } completion: { _ in old.removeFromSuperview() }
+    }
+
     func pageRect(forWidth w: CGFloat) -> CGRect {
         if isWhiteboard { return CGRect(origin: .zero, size: canonical) }
         let pw = min(w - 48, 880)
@@ -978,6 +1059,7 @@ final class OpenLeafCanvas: PKCanvasView {
         }
         if mapChanged { onLayoutChange?() }
         updatePageMask()
+        updatePullHints()
     }
 
     func load(_ data: Data) {
@@ -1096,6 +1178,11 @@ struct CanvasRepresentable: UIViewRepresentable {
     var onRemoteConflict: ((UUID, Data) -> Void)? = nil
     /// Kalem ekrandayken sayfa değişti; kalem kalkınca eski sayfanın tuvaldeki mürekkebi buraya teslim edilir
     var onPageGoneSave: ((UUID, Data) -> Void)? = nil
+    /// Dikey sayfa geçişi: sayfanın altından (üstünden) fazla çekip bırakınca sonraki (önceki) sayfa açılır,
+    /// geçiş kitap kıvrılması yerine dikey kaymayla yapılır
+    var verticalPaging = false
+    var hasNextPage = false
+    var hasPreviousPage = false
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -1247,6 +1334,7 @@ struct CanvasRepresentable: UIViewRepresentable {
             coord.remoteItemsArrived(c)
         }
         applySettings(c)
+        c.pullPaging = verticalPaging && onPageSwipe != nil ? (next: hasNextPage, previous: hasPreviousPage) : nil
         coord.oneFingerSwipes.forEach { $0.isEnabled = pencilOnly }
         controller.canvas = c
     }
@@ -1259,7 +1347,8 @@ struct CanvasRepresentable: UIViewRepresentable {
         coord.itemsAsked = remoteItemsVersion
         let newData = data, newNotes = notes, newImages = images, newTapes = tapes, newPDF = pdfPage, pid = pageID
         let lightOnly = isPDF || newPDF != nil
-        c.animatePageTurn(forward: turnForward) {
+        let vertical = verticalPaging, fwd = turnForward
+        let swap = {
             coord.pageID = pid
             // Yeni sayfa sayfaya sığar halde açılsın
             c.setZoomScale(1, animated: false)
@@ -1273,8 +1362,13 @@ struct CanvasRepresentable: UIViewRepresentable {
             c.undoManager?.removeAllActions()
             coord.suppress = false
         }
+        if vertical { c.animatePageSlide(forward: fwd, swapContent: swap) } else { c.animatePageTurn(forward: fwd, swapContent: swap) }
         DispatchQueue.main.async { [weak controller] in controller?.refresh() }
-        c.setContentOffset(CGPoint(x: -c.adjustedContentInset.left, y: -c.adjustedContentInset.top), animated: false)
+        // Dikey geçişte önceki sayfaya dönülünce sayfanın sonu görünsün (yukarı doğru okumaya devam edilir)
+        c.layoutIfNeeded()
+        let top = -c.adjustedContentInset.top
+        let y = vertical && !fwd ? max(top, c.contentSize.height + c.adjustedContentInset.bottom - c.bounds.height) : top
+        c.setContentOffset(CGPoint(x: -c.adjustedContentInset.left, y: y), animated: false)
     }
 
     static func dismantleUIView(_ c: OpenLeafCanvas, coordinator: Coordinator) {
@@ -1477,6 +1571,12 @@ struct CanvasRepresentable: UIViewRepresentable {
         @objc func imageTap(_ g: UITapGestureRecognizer) {
             guard let c = g.view as? OpenLeafCanvas else { return }
             c.handleImageTap(at: g.location(in: c))
+        }
+
+        /// Dikey sayfa geçişi: parmak kalktığında sayfanın sonundan (başından) yeterince çekilmişse sayfa değişir
+        func scrollViewWillEndDragging(_ s: UIScrollView, withVelocity v: CGPoint, targetContentOffset t: UnsafeMutablePointer<CGPoint>) {
+            guard let c = s as? OpenLeafCanvas, !c.isZooming, let step = c.pullStep(), let go = parent.onPageSwipe else { return }
+            DispatchQueue.main.async { go(step) }
         }
 
         @objc func pageSwipe(_ g: UISwipeGestureRecognizer) {
