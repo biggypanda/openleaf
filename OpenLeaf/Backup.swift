@@ -47,7 +47,7 @@ extension Library {
         for nb in notebooks {
             let dir = store.dir(nb.id)
             guard let names = try? fm.contentsOfDirectory(atPath: dir.path) else { continue }
-            for name in names where name != "thumb.png" {
+            for name in names where !BackupEngine.skipped.contains(name) {
                 if let data = try? Data(contentsOf: dir.appendingPathComponent(name)) {
                     files["\(nb.id.uuidString)/\(name)"] = data
                 }

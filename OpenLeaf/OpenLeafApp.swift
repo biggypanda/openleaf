@@ -28,9 +28,16 @@ struct OpenLeafApp: App {
                 .environment(sync)
                 .environment(appLock)
                 .overlay { LockCover().environment(appLock) }
+                // PIN ekranı uygulama kilidi ekranının da üstünde durur
+                .overlay { PinPadHost() }
                 .task { backup.start() }
                 // Açık bırakıldıysa eşitleme başlar (yeniden çağrı zararsız: motor varsa bir şey yapmaz)
                 .task { sync.startIfEnabled() }
+                // El yazısı arama dizini: eksik/eskimiş sayfalar açılıştan biraz sonra arka planda tanınır
+                .task {
+                    try? await Task.sleep(for: .seconds(5))
+                    library.indexAllInk()
+                }
                 // Yeni açılan pencereler (iPad'de birden fazla olabilir) de seçili temayla başlasın
                 .onAppear { theme.apply() }
                 .onChange(of: theme) { _, new in new.apply() }

@@ -301,6 +301,11 @@ final class Library {
     @ObservationIgnored let store: NotebookStore
     @ObservationIgnored var drawingCache = DrawingCache()
     @ObservationIgnored var textCache: [UUID: String] = [:]
+    /// El yazısı arama metni (InkSearch.swift)
+    @ObservationIgnored var inkTextCache: [UUID: String] = [:]
+    @ObservationIgnored var inkWork: [UUID: DispatchWorkItem] = [:]
+    /// El yazısı dizini güncellenince artar; açık arama sonuçları yenilensin
+    var inkIndexVersion = 0
     @ObservationIgnored private var thumbWork: [UUID: DispatchWorkItem] = [:]
     /// Kütüphanede kalıcı bir değişiklik olunca çağrılır (otomatik yedek bunu dinler)
     @ObservationIgnored var onChange: (() -> Void)?
@@ -367,12 +372,14 @@ final class Library {
 
     func index(of id: UUID) -> Int? { notebooks.firstIndex { $0.id == id } }
 
-    /// Başlık, alt başlık ve (PDF'lerde) belge metninde arar.
+    /// Başlık, alt başlık, (PDF'lerde) belge metni ve el yazısında arar.
     func matches(_ nb: Notebook, _ query: String) -> Bool {
         if query.isEmpty { return true }
         if nb.title.localizedStandardContains(query) || nb.subtitle.localizedStandardContains(query) { return true }
         // Kilitli defterin içeriği aramada kullanılmaz; yalnızca adıyla bulunur
-        return nb.kind == .pdf && !nb.locked && searchText(nb.id).localizedStandardContains(query)
+        if nb.locked { return false }
+        if nb.kind == .pdf && searchText(nb.id).localizedStandardContains(query) { return true }
+        return inkText(nb.id).localizedStandardContains(query)
     }
 
     func searchText(_ id: UUID) -> String {
@@ -465,6 +472,7 @@ final class Library {
         notebooks.removeAll { $0.id == id }
         drawingCache.removeAll(prefix: id.uuidString)
         textCache[id] = nil
+        inkTextCache[id] = nil
         store.deleteDir(id)
         // Yedekten de silinsin: yedek yalnızca bu listedeki defterleri siler
         DeletedNotebooks.add(id)
@@ -513,6 +521,7 @@ final class Library {
         store.writeDrawing(id, page, data)
         update(id) { $0.modified = Date() }
         scheduleThumbnail(id)
+        scheduleInkIndex(id)
     }
 
     /// `seenRemote`: listeyi üreten tuvalin gördüğü uzak öğe sürümü (bkz. `keepingRemote`)

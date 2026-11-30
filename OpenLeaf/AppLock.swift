@@ -1,7 +1,8 @@
 import SwiftUI
 import LocalAuthentication
 
-/// Uygulama kilidi: açıksa uygulama her açılışta ve arka plandan dönüşte Face ID, Touch ID ya da iPad parolası ister.
+/// Uygulama kilidi: açıksa uygulama her açılışta ve arka plandan dönüşte Face ID, Touch ID ya da iPad parolası ister
+/// (OpenLeaf PIN'i açıksa yalnızca PIN).
 @MainActor
 @Observable
 final class AppLock {
@@ -16,6 +17,7 @@ final class AppLock {
 
     /// Menüde gösterilecek ad: cihazda hangi doğrulama varsa
     static var methodName: String {
+        if PinGate.shared.usesPIN { return "PIN" }
         let ctx = LAContext()
         _ = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
         switch ctx.biometryType {
@@ -40,6 +42,12 @@ final class AppLock {
 
     func unlock() {
         guard locked, !authenticating else { return }
+        if PinGate.shared.usesPIN {
+            PinGate.shared.authenticate(String(localized: "Notlarını açmak için")) {
+                withAnimation(Y.quick) { self.locked = false }
+            }
+            return
+        }
         authenticating = true
         LAContext().evaluatePolicy(.deviceOwnerAuthentication,
                                    localizedReason: String(localized: "Notlarını açmak için")) { ok, _ in
@@ -55,6 +63,13 @@ final class AppLock {
         guard on else {
             enabled = false
             UserDefaults.standard.set(false, forKey: Self.storageKey)
+            return
+        }
+        if PinGate.shared.usesPIN {
+            PinGate.shared.authenticate(String(localized: "Uygulama kilidini etkinleştirmek için")) {
+                self.enabled = true
+                UserDefaults.standard.set(true, forKey: Self.storageKey)
+            }
             return
         }
         let ctx = LAContext()

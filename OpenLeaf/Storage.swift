@@ -9,6 +9,7 @@ import Foundation
 ///         source.pdf               içe aktarılan PDF (varsa)
 ///         text.txt                 PDF'ten çıkarılmış aranabilir metin (varsa)
 ///         thumb.png                kütüphane küçük resmi (mürekkepli ilk sayfa)
+///         ink.json                 el yazısı arama dizini (yalnızca bu cihazda; eşitlenmez, yedeklenmez)
 ///
 /// Tüm yazmalar tek sıralı kuyrukta ve atomik yapılır; okumalar aynı kuyruktan geçer,
 /// böylece yarım yazılmış bir dosya hiç okunmaz.
@@ -45,6 +46,8 @@ final class NotebookStore: @unchecked Sendable {
     func pdfURL(_ id: UUID) -> URL { dir(id).appendingPathComponent("source.pdf") }
     func textURL(_ id: UUID) -> URL { dir(id).appendingPathComponent("text.txt") }
     func thumbURL(_ id: UUID) -> URL { dir(id).appendingPathComponent("thumb.png") }
+    func inkIndexURL(_ id: UUID) -> URL { dir(id).appendingPathComponent(Self.inkIndexName) }
+    static let inkIndexName = "ink.json"
 
     // MARK: Dizin
 
@@ -182,6 +185,32 @@ final class NotebookStore: @unchecked Sendable {
     func readText(_ id: UUID) -> String {
         let url = textURL(id)
         return queue.sync { (try? String(contentsOf: url, encoding: .utf8)) ?? "" }
+    }
+
+    // MARK: El yazısı dizini
+
+    /// Sayfa mürekkebinin anahtarı (boyut + değişiklik anı); bekleyen yazmalardan sonra okunur
+    func inkKey(_ id: UUID, _ page: UUID) -> String {
+        let url = drawingURL(id, page)
+        return queue.sync {
+            let attrs = try? fm.attributesOfItem(atPath: url.path)
+            return InkIndex.key(size: (attrs?[.size] as? NSNumber)?.intValue ?? 0, modified: attrs?[.modificationDate] as? Date)
+        }
+    }
+
+    func readInkIndex(_ id: UUID) -> InkIndex {
+        let url = inkIndexURL(id)
+        return queue.sync { (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(InkIndex.self, from: $0) } ?? InkIndex() }
+    }
+
+    func writeInkIndex(_ index: InkIndex, _ id: UUID) {
+        guard let data = try? JSONEncoder().encode(index) else { return }
+        let url = inkIndexURL(id)
+        // Arama dizini kayıt sayılmaz: yazılamazsa eşitleme/yedek hata sayacı artmasın, sonra yeniden üretilir
+        queue.async {
+            guard FileManager.default.fileExists(atPath: url.deletingLastPathComponent().path) else { return }
+            try? data.write(to: url, options: .atomic)
+        }
     }
 
     /// Bekleyen tüm yazmaların bitmesini bekler (uygulama arka plana giderken).

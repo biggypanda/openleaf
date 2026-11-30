@@ -5,10 +5,8 @@ import SwiftUI
 /// Yeni kuranlar bunu görmez: onlara ilk açılış tanıtımı çıkar.
 struct WhatsNew: View {
     /// Bu pencerenin tanıttığı sürüm (uygulama sürümüyle aynı olmak zorunda değil; yamada değişmez)
-    static let version = "1.1.3"
+    static let version = "1.1.4"
 
-    /// "Defterlerimi taşı": taşıma rehberini açar
-    var onMigrate: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     private struct Item: Identifiable {
@@ -20,15 +18,24 @@ struct WhatsNew: View {
 
     private var items: [Item] {
         [
-            Item(symbol: "arrow.right.doc.on.clipboard",
-                 title: String(localized: "Başka uygulamadan taşı"),
-                 text: String(localized: "GoodNotes, Notability ya da PDF veren her uygulamadan tüm defterlerini tek seferde getir; klasörlerin korunur.")),
-            Item(symbol: "pencil",
-                 title: String(localized: "Defteri yeniden adlandır"),
-                 text: String(localized: "Bir deftere basılı tut ve Yeniden adlandır'ı seç.")),
-            Item(symbol: "lock",
-                 title: String(localized: "Resmi yerine kilitle"),
-                 text: String(localized: "Sayfadaki resmi kilitle; üstüne yazarken yanlışlıkla kaymasın.")),
+            Item(symbol: "arrow.triangle.2.circlepath.icloud",
+                 title: String(localized: "iPad'ler arasında eşitle"),
+                 text: String(localized: "Defterlerin iCloud ile iPad'lerinde aynı kalır. Menüden açabilirsin.")),
+            Item(symbol: "text.magnifyingglass",
+                 title: String(localized: "El yazısında ara"),
+                 text: String(localized: "Arama artık elle yazdıklarını da bulur. Yazı iPad'de okunur, hiçbir yere gönderilmez.")),
+            Item(symbol: "lock.doc",
+                 title: String(localized: "Defter kilidi"),
+                 text: String(localized: "Tek bir defteri Face ID, Touch ID ya da iPad parolasıyla kilitle.")),
+            Item(symbol: "circle.grid.3x3",
+                 title: String(localized: "OpenLeaf PIN"),
+                 text: String(localized: "İstersen kilitler iPad parolası yerine yalnızca sana ait 6 haneli bir PIN ile açılır.")),
+            Item(symbol: "arrow.up.arrow.down",
+                 title: String(localized: "Dikey sayfa geçişi"),
+                 text: String(localized: "Sayfaları yukarı aşağı kaydırarak çevir. Defterin ⋯ menüsünden açılır.")),
+            Item(symbol: "squareshape.split.3x3",
+                 title: String(localized: "Seyès şablonu"),
+                 text: String(localized: "Fransız okul defterlerindeki büyük ızgaralı sayfa.")),
         ]
     }
 
@@ -80,13 +87,6 @@ struct WhatsNew: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-
-                Button("Defterlerimi taşı") {
-                    dismiss()
-                    onMigrate()
-                }
-                .font(.body)
-                .frame(height: 40)
             }
             .padding(.horizontal, 32)
             .padding(.vertical, 22)
