@@ -120,6 +120,7 @@ struct DocumentView: View {
     }
     @AppStorage("bant.renk") private var tapeColor: TapeColor = .sari
     @AppStorage("bant.kalinlik") private var tapeSize: TapeSize = .orta
+    @AppStorage("vurgu.renk") private var highlightColor: HighlighterColor = .sari
     /// PencilKit cetveli (düz çizgi çekmek için); belge kapanınca kapanır
     @State private var ruler = false
     @State private var showToolMenu = false
@@ -214,7 +215,8 @@ struct DocumentView: View {
                     // Araç çubuğu üstte: yazarken avuç içi alttaki düğmelere değmesin
                     ToolbarCapsule(tool: $tool, color: $color, showToolMenu: $showToolMenu,
                                    penType: $penType, penWidth: $penWidth, eraser: eraserBinding,
-                                   tapeColor: $tapeColor, tapeSize: $tapeSize, ruler: $ruler,
+                                   tapeColor: $tapeColor, tapeSize: $tapeSize,
+                                   highlightColor: $highlightColor, ruler: $ruler,
                                    revealTapes: controller.revealTapes,
                                    canUndo: controller.canUndo, canRedo: controller.canRedo,
                                    undo: controller.undo, redo: controller.redo,
@@ -587,7 +589,7 @@ struct DocumentView: View {
             // silgi olsaydı ve bir dokunuş kaçsaydı bantın altındaki yazı görünmeden silinirdi.
             return PKInkingTool(penType.ink, color: color.ui, width: CGFloat(penWidth) * penType.widthScale)
         case .highlighter:
-            return PKInkingTool(.marker, color: UIColor(hex: 0xF3D77A).withAlphaComponent(0.9), width: 22)
+            return PKInkingTool(.marker, color: highlightColor.ink, width: 22)
         case .eraser:
             return eraser.mode == .kismi ? PKEraserTool(EraserSettings.eraserType, width: eraser.width) : PKEraserTool(.vector)
         case .lasso:
@@ -869,6 +871,7 @@ struct ToolbarCapsule: View {
     @Binding var eraser: EraserSettings
     @Binding var tapeColor: TapeColor
     @Binding var tapeSize: TapeSize
+    @Binding var highlightColor: HighlighterColor
     @Binding var ruler: Bool
     var revealTapes: (Bool) -> Void
     var canUndo: Bool
@@ -983,7 +986,8 @@ struct ToolbarCapsule: View {
                          arrowEdge: .top) {
                     ToolMenu(tool: t, penType: $penType, penWidth: $penWidth, color: $color,
                              colorPanel: $colorPanel, editSlot: $editSlot, eraser: $eraser,
-                             tapeColor: $tapeColor, tapeSize: $tapeSize, revealTapes: revealTapes)
+                             tapeColor: $tapeColor, tapeSize: $tapeSize,
+                             highlightColor: $highlightColor, revealTapes: revealTapes)
                         .presentationCompactAdaptation(.popover)
                 }
     }
@@ -1066,6 +1070,7 @@ struct ToolMenu: View {
     @Binding var eraser: EraserSettings
     @Binding var tapeColor: TapeColor
     @Binding var tapeSize: TapeSize
+    @Binding var highlightColor: HighlighterColor
     var revealTapes: (Bool) -> Void
 
     @AppStorage(PenPalette.favoritesKey) private var favoritesRaw = ""
@@ -1195,9 +1200,7 @@ struct ToolMenu: View {
                     .font(.footnote).foregroundStyle(Y.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Label("Vurgulayıcı", systemImage: "highlighter").font(.headline)
-                Text("Sarı fosforlu kalem; metnin altında kalır gibi yarı saydam çizer.")
-                    .font(.footnote).foregroundStyle(Y.ink2)
+                HighlighterMenu(color: $highlightColor)
             }
         }
         .padding(18)
