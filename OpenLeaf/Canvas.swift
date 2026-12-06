@@ -402,6 +402,50 @@ final class OpenLeafCanvas: PKCanvasView {
 
     func hideCursor() { cursor.isHidden = true }
 
+    // MARK: Kısa bilgi rozeti
+
+    /// Görünen alanın üstünde kısa süre beliren yazı: yakınlık yüzdesi, "Geri alındı" gibi
+    private let badge: UILabel = {
+        let l = PaddedLabel()
+        l.isUserInteractionEnabled = false
+        l.alpha = 0
+        l.font = .monospacedDigitSystemFont(ofSize: 15, weight: .semibold)
+        l.textAlignment = .center
+        l.layer.cornerRadius = 15
+        l.layer.masksToBounds = true
+        l.layer.zPosition = 1001
+        return l
+    }()
+    private var badgeHide: DispatchWorkItem?
+
+    func showBadge(_ text: String) {
+        if badge.superview == nil { addSubview(badge) }
+        bringSubviewToFront(badge)
+        badge.text = text
+        badge.textColor = UIColor.dyn(0xFFFFFF, 0x1F1D19).resolvedColor(with: traitCollection)
+        badge.backgroundColor = UIColor.dyn(0x2B2A26, 0xECE8DF, 0.86, 0.9).resolvedColor(with: traitCollection)
+        badge.accessibilityLabel = text
+        placeBadge()
+        badgeHide?.cancel()
+        UIView.animate(withDuration: 0.12) { self.badge.alpha = 1 }
+        let hide = DispatchWorkItem { [weak self] in
+            UIView.animate(withDuration: 0.3) { self?.badge.alpha = 0 }
+        }
+        badgeHide = hide
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9, execute: hide)
+        UIAccessibility.post(notification: .announcement, argument: text)
+    }
+
+    /// Kaydırma ve yakınlaştırmada görünen alanın üst ortasında kalsın
+    private func placeBadge() {
+        guard badge.superview != nil, badge.alpha > 0 || badgeHide != nil else { return }
+        let size = badge.sizeThatFits(CGSize(width: 400, height: 40))
+        badge.bounds = CGRect(x: 0, y: 0, width: size.width, height: 30)
+        // Sayfa maskesi kâğıdın dışını keser: rozet kâğıdın üst kenarının hep içinde kalsın
+        let top = max(bounds.minY + safeAreaInsets.top + 30, paper.frame.minY + 19)
+        badge.center = CGPoint(x: bounds.midX, y: top)
+    }
+
     // MARK: Sayfa sınırı
 
     /// Mürekkep sayfanın dışında başlamasın: dokunuş kâğıdın dışındaysa tuval o dokunuşu almaz
@@ -494,7 +538,7 @@ final class OpenLeafCanvas: PKCanvasView {
             if let selected, list.contains(where: { $0.id == selected }) { selectImage(selected) }
         } else if let nid = notebookID {
             // Liste aynı; dosyası sonradan gelen resim artık gösterilebilir
-            for img in images { if let v = imageViews[img.id], v.image == nil { v.image = ImageStore.image(nid, img.file) } }
+            for img in images { if let v = imageViews[img.id], v.image == nil { show(ImageStore.image(nid, img.file), in: v) } }
         }
         if newTapes != tapes {
             // Çekilmekte olan bant (taslak) iptal edilmez; bitince güncel listeye eklenir
@@ -713,6 +757,8 @@ final class OpenLeafCanvas: PKCanvasView {
 
     var notebookID: UUID?
     var onImagesChange: (([PageImage]) -> Void)?
+    /// İçe aktarılan PDF'teki bir bağlantıya parmakla dokunuldu
+    var onPDFLink: ((PDFContents.LinkTarget) -> Void)?
     private var images: [PageImage] = []
     private var imageViews: [UUID: UIImageView] = [:]
     private let imageSelection = ImageSelectionView()
@@ -733,9 +779,23 @@ final class OpenLeafCanvas: PKCanvasView {
         v.isUserInteractionEnabled = false
         v.accessibilityIgnoresInvertColors = true
         // Kâğıdın içinde durur: hep mürekkebin altında kalır, üstüne kalemle yazılabilir
-        if let nid = notebookID { v.image = ImageStore.image(nid, img.file) }
+        if let nid = notebookID { show(ImageStore.image(nid, img.file), in: v) }
         paper.addSubview(v)
         imageViews[img.id] = v
+    }
+
+    /// Resmi görünüme koyar. Tarih damgası koyu kâğıtta ve Akıllı Tersine Çevir'de mürekkep gibi davranır;
+    /// fotoğraflar olduğu gibi kalır ve tersine çevrilmez.
+    private func show(_ image: UIImage?, in v: UIImageView) {
+        guard let image else { return }
+        if let ink = DateStamp.inkColor(of: image) {
+            v.image = image.withRenderingMode(.alwaysTemplate)
+            v.tintColor = DateStamp.adaptive(ink)
+            v.accessibilityIgnoresInvertColors = false
+        } else {
+            v.image = image
+            v.accessibilityIgnoresInvertColors = true
+        }
     }
 
     /// Kanonik → kâğıdın kendi koordinatı (kâğıt yakınlaştırmayı kendi dönüşümüyle yapar)
@@ -809,7 +869,8 @@ final class OpenLeafCanvas: PKCanvasView {
     }
 
     /// Parmakla dokunma: altındaki en üstteki resmi seç, boş yere dokununca seçimi kaldır
-    func handleImageTap(at p: CGPoint) {
+    /// `allowLink` yanlışsa (kalem az önce yazıyordu ya da dokunuş kaydırmayı durdurdu) PDF bağlantısı açılmaz
+    func handleImageTap(at p: CGPoint, allowLink: Bool = true) {
         if noteViews.contains(where: { $0.frame.contains(p) }) { return }
         // Parmak çizmiyorken (yalnızca Pencil) banta parmakla dokunmak onu açıp kapatır.
         // Parmakla çizim açıkken bunu bant aracı yapar (`tapeTouch`).
@@ -817,15 +878,25 @@ final class OpenLeafCanvas: PKCanvasView {
         if !imageSelection.isHidden, imageSelection.frame.contains(p) { return }
         let m = viewMapping
         let hit = images.last { $0.frame.applying(m).contains(p) }
+        // PDF bağlantısı: yalnızca parmak çizmiyorken ve seçili resim yokken (dokunuş önce seçimi kaldırır).
+        // Parmak dokunuşu kutunun biraz dışına düşebilir; ekranda 10 nokta pay bırakılır.
+        if allowLink, hit == nil, selectedImage == nil, drawingPolicy == .pencilOnly, let handler = onPDFLink,
+           let pdf = paper.pdfPage,
+           let link = PDFContents.link(at: convert(p, to: paper), on: pdf, drawnIn: paper.bounds,
+                                       tolerance: 10 / max(zoomScale, 0.01)) {
+            handler(link)
+            return
+        }
         selectImage(hit?.id)
     }
 
     /// Görünen alanın ortasına yeni resim koyar ve seçer
-    func addImage(file: String, pixelSize: CGSize) {
+    /// `width` verilirse resim o genişlikte (kanonik nokta) konur; yoksa sayfanın yaklaşık %60'ı
+    func addImage(file: String, pixelSize: CGSize, width: CGFloat? = nil) {
         guard pixelSize.width > 0, pixelSize.height > 0 else { return }
         let visible = bounds.intersection(paper.frame)
         let c = CGPoint(x: visible.midX, y: visible.midY).applying(viewMapping.inverted())
-        var w = canonical.width * 0.6
+        var w = min(width ?? canonical.width * 0.6, canonical.width)
         var h = w * pixelSize.height / pixelSize.width
         if h > canonical.height * 0.7 { h = canonical.height * 0.7; w = h * pixelSize.width / pixelSize.height }
         let x = min(max(c.x - w / 2, 0), canonical.width - w)
@@ -1021,6 +1092,7 @@ final class OpenLeafCanvas: PKCanvasView {
     override func layoutSubviews() {
         super.layoutSubviews()
         guard bounds.width > 0 else { return }
+        placeBadge()
         if paper.superview == nil {
             insertSubview(paper, at: 0)
             paper.layer.zPosition = -1
@@ -1104,7 +1176,9 @@ final class CanvasController {
     var canRedo = false
 
     func addNote() { canvas?.addNote() }
-    func addImage(file: String, pixelSize: CGSize) { canvas?.addImage(file: file, pixelSize: pixelSize) }
+    func addImage(file: String, pixelSize: CGSize, width: CGFloat? = nil) {
+        canvas?.addImage(file: file, pixelSize: pixelSize, width: width)
+    }
     /// Sayfadaki tüm bantları açar ya da kapatır
     func revealTapes(_ on: Bool) { canvas?.setAllTapesRevealed(on) }
 
@@ -1174,6 +1248,10 @@ struct CanvasRepresentable: UIViewRepresentable {
     var remoteItemsVersion = 0
     /// Sayfanın güncel mürekkebi (uzaktan gelen uygulandıktan sonra)
     var latestData: ((UUID) -> Data)? = nil
+    /// İki parmakla dokununca geri al, üç parmakla yinele
+    var fingerUndo = true
+    /// İçe aktarılan PDF'teki bir bağlantıya dokunuldu (web adresi ya da aynı PDF'te bir sayfa)
+    var onPDFLink: ((PDFContents.LinkTarget) -> Void)? = nil
     /// Uzaktan mürekkep geldiği sırada çizilen çizgiler: tuvaldeki hâl çakışma kopyasına alınır
     var onRemoteConflict: ((UUID, Data) -> Void)? = nil
     /// Kalem ekrandayken sayfa değişti; kalem kalkınca eski sayfanın tuvaldeki mürekkebi buraya teslim edilir
@@ -1233,6 +1311,7 @@ struct CanvasRepresentable: UIViewRepresentable {
             // Bant ekleme/silme geri alınabilir: düğmelerin durumunu güncelle
             DispatchQueue.main.async { [weak coord] in coord?.parent.controller.refresh() }
         }
+        c.onPDFLink = { [weak coord = context.coordinator] link in coord?.parent.onPDFLink?(link) }
         c.onImagesChange = { [weak coord = context.coordinator] list in
             guard let coord, let pid = coord.pageID else { return }
             coord.parent.onImagesChange?(pid, list, coord.itemsSeen)
@@ -1301,6 +1380,17 @@ struct CanvasRepresentable: UIViewRepresentable {
             one.isEnabled = pencilOnly
             c.addGestureRecognizer(one)
             context.coordinator.oneFingerSwipes.append(one)
+        }
+        // İki parmakla dokunmak geri alır, üç parmakla dokunmak yineler
+        for touches in [2, 3] {
+            let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.fingerTap(_:)))
+            tap.numberOfTouchesRequired = touches
+            tap.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.direct.rawValue)]
+            tap.cancelsTouchesInView = false
+            tap.delegate = context.coordinator
+            // Kısa bir sıkıştırma (yakınlaştırma) dokunma sayılıp geri almasın
+            if let pinch = c.pinchGestureRecognizer { tap.require(toFail: pinch) }
+            c.addGestureRecognizer(tap)
         }
         controller.canvas = c
         controller.flushHandler = { [weak c, weak coord = context.coordinator] in
@@ -1385,6 +1475,8 @@ struct CanvasRepresentable: UIViewRepresentable {
         private var work: DispatchWorkItem?
         /// Kalem (ya da araç) ekranda mı
         private(set) var isDrawing = false
+        /// Kalemin en son kalktığı an: yazarken bileğin dokunuşu "iki parmakla dokunma" sayılmasın
+        private var lastToolEnd: CFTimeInterval = 0
         /// Kalem ekrandayken sayfa değişti; geçiş kalem kalkınca yapılır
         var pageChangeDeferred = false
         /// Kalem inince tuvaldeki çizgi sayısı (gecikmeli geçişte çizim olup olmadığını anlamak için)
@@ -1456,6 +1548,7 @@ struct CanvasRepresentable: UIViewRepresentable {
 
         func canvasViewDidEndUsingTool(_ canvasView: PKCanvasView) {
             isDrawing = false
+            lastToolEnd = CACurrentMediaTime()
             guard remotePending || pageChangeDeferred, let c = canvasView as? OpenLeafCanvas else { return }
             // Bir tur sonra: biten çizginin `canvasViewDrawingDidChange`'i önce gelsin
             DispatchQueue.main.async { [weak self, weak c] in
@@ -1568,15 +1661,48 @@ struct CanvasRepresentable: UIViewRepresentable {
             }
         }
 
+        /// Tek parmak dokunuşu başladığında sayfa kayıyor muydu (kaydırmayı durdurmak için dokunmak bağlantı açmasın)
+        private var tapStartedWhileScrolling = false
+        /// Son yakınlaştırma anı: yakınlaştırma bitince gelen çok parmaklı dokunma geri almasın
+        private var lastZoom: CFTimeInterval = 0
+
+        /// Kalem yazarken ya da az önce kalktıysa bilek/avuç dokunuşu sayılır
+        private var penRecentlyActive: Bool { isDrawing || CACurrentMediaTime() - lastToolEnd < 0.4 }
+
         @objc func imageTap(_ g: UITapGestureRecognizer) {
             guard let c = g.view as? OpenLeafCanvas else { return }
-            c.handleImageTap(at: g.location(in: c))
+            c.handleImageTap(at: g.location(in: c), allowLink: !penRecentlyActive && !tapStartedWhileScrolling)
         }
 
         /// Dikey sayfa geçişi: parmak kalktığında sayfanın sonundan (başından) yeterince çekilmişse sayfa değişir
         func scrollViewWillEndDragging(_ s: UIScrollView, withVelocity v: CGPoint, targetContentOffset t: UnsafeMutablePointer<CGPoint>) {
             guard let c = s as? OpenLeafCanvas, !c.isZooming, let step = c.pullStep(), let go = parent.onPageSwipe else { return }
             DispatchQueue.main.async { go(step) }
+        }
+
+        @objc func fingerTap(_ g: UITapGestureRecognizer) {
+            guard g.state == .ended, parent.fingerUndo, !isDrawing, let c = g.view as? OpenLeafCanvas,
+                  !c.isZooming, !c.isRulerActive, CACurrentMediaTime() - lastZoom > 0.3,
+                  let u = c.undoManager else { return }
+            // Bilek dokunuşu koruması yalnızca Pencil'la yazarken: parmakla çizimde dokunmanın ilk parmağı
+            // da kısa bir çizim sayılır ve bekleme her dokunmayı yutardı
+            if c.drawingPolicy == .pencilOnly, CACurrentMediaTime() - lastToolEnd < 0.4 { return }
+            if g.numberOfTouchesRequired == 2 {
+                guard u.canUndo else { c.showBadge(String(localized: "Geri alınacak bir şey yok")); return }
+                parent.controller.undo()
+                c.showBadge(String(localized: "Geri alındı"))
+            } else {
+                guard u.canRedo else { c.showBadge(String(localized: "Yinelenecek bir şey yok")); return }
+                parent.controller.redo()
+                c.showBadge(String(localized: "Yinelendi"))
+            }
+        }
+
+        /// Parmakla yakınlaştırırken yakınlık yüzdesi görünür (sayfa genişliğe sığınca %100)
+        func scrollViewDidZoom(_ s: UIScrollView) {
+            guard s.isZooming || s.isZoomBouncing, let c = s as? OpenLeafCanvas else { return }
+            lastZoom = CACurrentMediaTime()
+            c.showBadge(Double(s.zoomScale).formatted(.percent.precision(.fractionLength(0))))
         }
 
         @objc func pageSwipe(_ g: UISwipeGestureRecognizer) {
@@ -1600,6 +1726,9 @@ struct CanvasRepresentable: UIViewRepresentable {
             if g is UISwipeGestureRecognizer, let c = g.view as? PKCanvasView {
                 return c.zoomScale < 1.02 && !c.isRulerActive
             }
+            if let t = g as? UITapGestureRecognizer, t.numberOfTouchesRequired > 1, let c = g.view as? PKCanvasView {
+                return !c.isRulerActive
+            }
             return true
         }
 
@@ -1615,7 +1744,22 @@ struct CanvasRepresentable: UIViewRepresentable {
                 }
                 return true
             }
-            if g is UITapGestureRecognizer { return touch.type == .direct }
+            if let tap = g as? UITapGestureRecognizer {
+                guard touch.type == .direct else { return false }
+                if tap.numberOfTouchesRequired == 1, let s = g.view as? UIScrollView {
+                    // Dokunuş anında bakılır: `.ended`'de kayma çoktan durmuş olur
+                    tapStartedWhileScrolling = s.isDecelerating || s.isDragging
+                }
+                // Çok parmaklı dokunma (geri al / yinele) not yazarken ya da resim taşırken çalışmasın
+                if tap.numberOfTouchesRequired > 1 {
+                    var v = touch.view
+                    while let x = v {
+                        if x is StickyNoteView || x is ImageSelectionView { return false }
+                        v = x.superview
+                    }
+                }
+                return true
+            }
             guard let c = g.view as? PKCanvasView else { return true }
             return !(c.drawingPolicy == .pencilOnly && touch.type == .direct)
         }
@@ -1690,5 +1834,15 @@ final class PageCurl {
             vc.view.addSubview(content)
         }
         return vc
+    }
+}
+
+/// İç boşluklu etiket (kısa bilgi rozeti için)
+final class PaddedLabel: UILabel {
+    var insets = UIEdgeInsets(top: 0, left: 14, bottom: 0, right: 14)
+    override func drawText(in rect: CGRect) { super.drawText(in: rect.inset(by: insets)) }
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        let s = super.sizeThatFits(size)
+        return CGSize(width: s.width + insets.left + insets.right, height: s.height + insets.top + insets.bottom)
     }
 }

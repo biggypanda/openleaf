@@ -35,13 +35,15 @@ enum ToolKind: String, CaseIterable {
 }
 
 enum PenType: String, CaseIterable, Identifiable {
-    case tukenmez, dolma, kursun, firca
+    case tukenmez, dolma, kececi, kursun, pastel, firca
     var id: String { rawValue }
     var name: String {
         switch self {
         case .tukenmez: String(localized: "Tükenmez")
         case .dolma: String(localized: "Dolma")
+        case .kececi: String(localized: "Keçeli")
         case .kursun: String(localized: "Kurşun")
+        case .pastel: String(localized: "Pastel boya")
         case .firca: String(localized: "Fırça")
         }
     }
@@ -49,15 +51,17 @@ enum PenType: String, CaseIterable, Identifiable {
         switch self {
         case .tukenmez: .pen
         case .dolma: .fountainPen
+        case .kececi: .monoline
         case .kursun: .pencil
+        case .pastel: .crayon
         case .firca: .watercolor
         }
     }
-    /// Aynı "0,4" seçimi her kalemde benzer kalınlıkta görünsün: kurşun ve fırça doğal olarak daha ince çizer
+    /// Aynı "0,4" seçimi her kalemde benzer kalınlıkta görünsün: kurşun, pastel ve fırça doğal olarak daha ince çizer
     var widthScale: CGFloat {
         switch self {
-        case .tukenmez, .dolma: 1
-        case .kursun: 2.4
+        case .tukenmez, .dolma, .kececi: 1
+        case .kursun, .pastel: 2.4
         case .firca: 2
         }
     }
@@ -92,6 +96,9 @@ struct DocumentView: View {
     let id: UUID
     @Environment(Library.self) private var library
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
+    /// PDF'te dokunulan web bağlantısı; açmadan önce adresi gösterip sorulur
+    @State private var pendingLink: URL?
     /// Belgeyi kapatıp kütüphaneye döner
     var onClose: () -> Void = {}
     private func dismiss() { onClose() }
@@ -130,6 +137,7 @@ struct DocumentView: View {
     @State private var exitHintID = 0
     /// Varsayılan: parmak çizmez (sayfayı kaydırır ve tek parmakla sayfa çevirir), yalnızca Pencil çizer
     @AppStorage("kalem.sadecePencil") private var pencilOnly = true
+    @AppStorage("parmak.geriAl") private var fingerUndo = true
     /// Sayfalar kitap gibi yana değil, sayfanın sonundan çekilerek dikey geçilir
     @AppStorage("sayfa.dikeyGecis") private var verticalPaging = false
     /// Araç çubuğu varsayılan olarak açık; üst çubuktaki düğmeyle gizlenip geri açılır ve tercih hatırlanır
@@ -224,6 +232,7 @@ struct DocumentView: View {
                                    takePhoto: { showCamera = true },
                                    pickPhoto: { showPhotos = true },
                                    pastePhoto: pasteImage,
+                                   stampDate: stampDate,
                                    select: select)
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity)
@@ -389,9 +398,24 @@ struct DocumentView: View {
         } message: {
             Text("Bu sayfadaki notlar kalıcı olarak silinir.")
         }
+        .confirmationDialog("Bağlantı açılsın mı?",
+                            isPresented: Binding(get: { pendingLink != nil }, set: { if !$0 { pendingLink = nil } }),
+                            titleVisibility: .visible, presenting: pendingLink) { url in
+            Button("Bağlantıyı aç") { openURL(url) }
+            Button("Vazgeç", role: .cancel) {}
+        } message: { url in
+            Text(verbatim: url.absoluteString)
+        }
         .statusBarHidden(focus)
         .persistentSystemOverlays(focus ? .hidden : .automatic)
         .background(shortcuts(nb))
+        .onAppear(perform: restorePen)
+        .onChange(of: penMemory) { _, value in
+            // Kalem ayarları tüm pencerelerde ortak: başka pencerede açılan defterin kalemi bu defterin
+            // hafızasına yazılmasın. Yalnızca kullanıcının şu an kullandığı pencere kaydeder.
+            guard controller.canvas?.window?.isKeyWindow ?? true else { return }
+            UserDefaults.standard.set(value, forKey: penMemoryKey)
+        }
     }
 
     // MARK: Üst çubuk
@@ -487,6 +511,7 @@ struct DocumentView: View {
                 .accessibilityLabel("Diğer seçenekler")
                 .popover(isPresented: $showMore, arrowEdge: .top) {
                     MoreMenu(pencilOnly: $pencilOnly,
+                             fingerUndo: $fingerUndo,
                              verticalPaging: $verticalPaging,
                              showsPaging: nb.isPaged,
                              favorite: nb.favorite,
@@ -656,6 +681,15 @@ struct DocumentView: View {
             remoteVersion: library.remoteInkVersion[pageID] ?? 0,
             remoteItemsVersion: library.remoteItemsVersion[pageID] ?? 0,
             latestData: { pid in library.drawing(notebookID, pid) },
+            fingerUndo: fingerUndo,
+            onPDFLink: { link in
+                switch link {
+                case .url(let url):
+                    pendingLink = url
+                case .page(let i):
+                    if let target = PDFContents.notebookIndex(pdfPage: i, in: nb.pages.map(\.pdfPage)) { go(target, nb) }
+                }
+            },
             onRemoteConflict: { pid, data in
                 // Uzak mürekkep sayfada kalır; bu iPad'de o sırada çizilenler yanındaki kopyaya.
                 // Sayfa bu arada silindiyse kopyanın kaynağı yok: kurtarılmış yeni sayfaya yazılır
@@ -700,6 +734,32 @@ struct DocumentView: View {
             showToolMenu = false
             quickShown = true
         }
+    }
+
+    // MARK: Defterin kalemi
+
+    /// Her defter en son kullanılan kalemini (tür, renk, kalınlık) hatırlar; açılınca o kalemle başlar.
+    /// Hiç yazılmamış defter genel son kalemle açılır.
+    private var penMemoryKey: String { "kalem.defter." + id.uuidString }
+    private var penMemory: String { "\(penType.rawValue)|\(color.rawValue)|\(penWidth)" }
+
+    private func restorePen() {
+        guard let saved = UserDefaults.standard.string(forKey: penMemoryKey) else { return }
+        let parts = saved.split(separator: "|").map(String.init)
+        guard parts.count == 3 else { return }
+        if let t = PenType(rawValue: parts[0]) { penType = t }
+        if let rgb = Int(parts[1]), let c = PenColor(rawValue: rgb) { color = c }
+        if let w = Double(parts[2]), DocumentView.penWidthRange.contains(w) { penWidth = w }
+    }
+
+    /// Bugünün tarihini kalemin renginde, saydam bir resim olarak görünen alanın ortasına koyar.
+    /// Dosya adı eşitlemenin beklediği "img-….jpg" kalıbında kalır; içerik saydamlık için PNG (resim içeriğe göre açılır).
+    private func stampDate() {
+        guard let stamp = DateStamp.image(DateStamp.text(), color: color.ui), let data = stamp.image.pngData() else { return }
+        let file = library.saveImageFile(id, data: data)
+        ImageStore.remember(id, file, stamp.image)
+        controller.addImage(file: file, pixelSize: stamp.image.size.applying(.init(scaleX: stamp.image.scale, y: stamp.image.scale)),
+                            width: stamp.size.width)
     }
 
     /// Resmi küçültüp defter klasörüne kaydeder ve açık sayfanın ortasına koyar
@@ -882,6 +942,7 @@ struct ToolbarCapsule: View {
     var takePhoto: () -> Void
     var pickPhoto: () -> Void
     var pastePhoto: () -> Void
+    var stampDate: () -> Void
     var select: (ToolKind) -> Void
 
     @AppStorage(PenPalette.favoritesKey) private var favoritesRaw = ""
@@ -918,6 +979,8 @@ struct ToolbarCapsule: View {
                     .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
                 Button(action: pickPhoto) { Label("Fotoğraflardan seç", systemImage: "photo.on.rectangle") }
                 Button(action: pastePhoto) { Label("Kopyalanan resmi yapıştır", systemImage: "doc.on.clipboard") }
+                Divider()
+                Button(action: stampDate) { Label("Bugünün tarihini ekle", systemImage: "calendar") }
             } label: {
                 Image(systemName: "photo.badge.plus")
                     .font(.system(size: 19, weight: .regular))
@@ -1083,10 +1146,28 @@ struct ToolMenu: View {
                     withAnimation(Y.quick) { colorPanel = false; editSlot = nil }
                 }
             } else if tool == .pen {
-                Picker("Kalem türü", selection: $penType) {
-                    ForEach(PenType.allCases) { Text($0.name).tag($0) }
+                // Altı kalem segmentli seçiciye sığmıyor (uzun çeviriler kesiliyordu): üçlü ızgara
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+                    ForEach(PenType.allCases) { type in
+                        let on = type == penType
+                        Button { penType = type } label: {
+                            Text(type.name)
+                                .font(.subheadline.weight(on ? .semibold : .regular))
+                                .lineLimit(1).minimumScaleFactor(0.75)
+                                .frame(maxWidth: .infinity).frame(height: 32)
+                                .foregroundStyle(on ? Y.accent : Y.ink)
+                                .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(on ? Y.accent.opacity(0.14) : Y.surface3.opacity(0.6)))
+                                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .strokeBorder(on ? Y.accent : .clear, lineWidth: 1.5))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
                 }
-                .pickerStyle(.segmented)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Kalem türü")
 
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
@@ -1269,6 +1350,7 @@ extension ToolMenu {
 /// Belge üst çubuğundaki "Diğer" paneli
 struct MoreMenu: View {
     @Binding var pencilOnly: Bool
+    @Binding var fingerUndo: Bool
     @Binding var verticalPaging: Bool
     var showsPaging: Bool
     var favorite: Bool
@@ -1279,6 +1361,18 @@ struct MoreMenu: View {
         VStack(alignment: .leading, spacing: 0) {
             Toggle(isOn: $pencilOnly) {
                 Label("Yalnızca Pencil ile çiz", systemImage: "applepencil")
+            }
+            .tint(Y.accent)
+            .padding(.vertical, 10)
+            Divider()
+            Toggle(isOn: $fingerUndo) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("İki parmakla dokununca geri al", systemImage: "arrow.uturn.backward")
+                    Text("Üç parmakla dokununca yinelenir")
+                        .font(.caption)
+                        .foregroundStyle(Y.ink3)
+                        .padding(.leading, 30)
+                }
             }
             .tint(Y.accent)
             .padding(.vertical, 10)

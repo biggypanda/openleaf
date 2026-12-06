@@ -83,6 +83,7 @@ struct LibraryView: View {
     @State private var showOnboarding = false
     @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
     @State private var showAbout = false
+    @State private var showPrivacy = false
     @AppStorage("siralama") private var sort: SortOrder = .modified
     @State private var columns = NavigationSplitViewVisibility.all
 
@@ -378,6 +379,10 @@ struct LibraryView: View {
                 Menu {
                     Button { showAutoBackup = true } label: {
                         Label("Otomatik yedek…", systemImage: "arrow.triangle.2.circlepath")
+                        Text(backupSummary)
+                    }
+                    Button { showPrivacy = true } label: {
+                        Label("Gizlilik ve verilerin", systemImage: "hand.raised")
                     }
                     Divider()
                     Button { exportBackup() } label: {
@@ -451,6 +456,7 @@ struct LibraryView: View {
                     backupMessage = (String(localized: "Geri yüklenemedi"), error.localizedDescription)
                 }
             }
+            .sheet(isPresented: $showPrivacy) { PrivacySheet() }
             .alert("OpenLeaf \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")", isPresented: $showAbout) {
                 Button("Tamam", role: .cancel) {}
             } message: {
@@ -461,6 +467,20 @@ struct LibraryView: View {
             } message: {
                 Text(backupMessage?.text ?? "")
             }
+        }
+    }
+
+    /// Menüde "Otomatik yedek" altında görünen kısa durum: yedeğin en son ne zaman alındığı ya da neden alınamadığı
+    private var backupSummary: String {
+        guard backup.enabled else { return String(localized: "Yedek kapalı") }
+        switch backup.status {
+        case .unavailable: return String(localized: "Yedek yerine ulaşılamıyor")
+        case .failed: return String(localized: "Son deneme başarısız")
+        case .running: return String(localized: "Yedekleniyor…")
+        case .off, .idle:
+            guard let date = backup.lastBackup else { return String(localized: "Henüz yedeklenmedi") }
+            // Göreli süre ("1 dk önce") menü açıkken yenilenmez ve eskir; tarih-saat hep doğru kalır
+            return String(localized: "Son yedek: \(date.formatted(date: .abbreviated, time: .shortened))")
         }
     }
 
