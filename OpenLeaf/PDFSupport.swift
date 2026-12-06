@@ -77,9 +77,14 @@ extension Library {
             }
             let merged = (hasPDF ? PDFDocument(url: dest) : nil) ?? PDFDocument()
             let base = merged.pageCount
+            var copied: [(source: PDFPage, copy: PDFPage)] = []
             for i in 0..<incoming.pageCount {
-                if let page = incoming.page(at: i)?.copy() as? PDFPage { merged.insert(page, at: merged.pageCount) }
+                if let source = incoming.page(at: i), let page = source.copy() as? PDFPage {
+                    merged.insert(page, at: merged.pageCount)
+                    copied.append((source, page))
+                }
             }
+            PDFContents.repointLinks(copied, from: incoming, into: merged, base: base)
             let count = merged.pageCount - base
             guard count > 0 else { throw ImportError.unreadable }
             // Önce yan dosyaya yaz, sonra yerine koy: yarıda kalırsa eski PDF bozulmaz

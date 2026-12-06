@@ -8627,52 +8627,6 @@
         }
       }
     },
-    "Google Drive, Dropbox, OneDrive, USB bellek…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Drive, Dropbox, OneDrive, USB-Stick …"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Drive, Dropbox, OneDrive, a USB drive…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Drive, Dropbox, OneDrive, un USB…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Drive, Dropbox, OneDrive, une clé USB…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Drive, Dropbox, OneDrive, una chiavetta USB…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Drive, Dropbox, OneDrive, um pendrive…"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Drive, Dropbox, OneDrive, USB bellek…"
-          }
-        }
-      }
-    },
     "Görünüm": {
       "localizations": {
         "de": {
@@ -20997,6 +20951,2076 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yarı saydam çizer; altındaki yazı okunur kalır."
+          }
+        }
+      }
+    },
+    "Google Drive, Dropbox, OneDrive, Nextcloud, USB bellek…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Drive, Dropbox, OneDrive, Nextcloud, USB-Stick …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Drive, Dropbox, OneDrive, Nextcloud, a USB drive…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Drive, Dropbox, OneDrive, Nextcloud, un USB…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Drive, Dropbox, OneDrive, Nextcloud, une clé USB…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Drive, Dropbox, OneDrive, Nextcloud, una chiavetta USB…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Drive, Dropbox, OneDrive, Nextcloud, um pendrive…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Drive, Dropbox, OneDrive, Nextcloud, USB bellek…"
+          }
+        }
+      }
+    },
+    "Yedek yerine ulaşılamıyor": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup-Ort nicht erreichbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't reach the backup location"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede acceder al destino de la copia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emplacement de sauvegarde inaccessible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posizione del backup non raggiungibile"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível acessar o local do backup"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek yerine ulaşılamıyor"
+          }
+        }
+      }
+    },
+    "Son deneme başarısız": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Versuch fehlgeschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last attempt failed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El último intento falló"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dernière tentative a échoué"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultimo tentativo non riuscito"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A última tentativa falhou"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son deneme başarısız"
+          }
+        }
+      }
+    },
+    "Gizlilik ve verilerin": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz und deine Daten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy and Your Data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad y tus datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité et données"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy e i tuoi dati"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidade e seus dados"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlilik ve verilerin"
+          }
+        }
+      }
+    },
+    "Hiçbir veri toplamıyoruz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir sammeln keine Daten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We collect no data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recopilamos ningún dato"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous ne collectons aucune donnée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non raccogliamo alcun dato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não coletamos nenhum dado"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiçbir veri toplamıyoruz"
+          }
+        }
+      }
+    },
+    "OpenLeaf'te reklam, analiz aracı, hesap ya da izleme yok. Ne yazdığını da uygulamayı nasıl kullandığını da bilmiyoruz.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf hat keine Werbung, keine Analyse-Tools, kein Konto und kein Tracking. Wir wissen weder, was du schreibst, noch wie du die App nutzt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf has no ads, no analytics, no account and no tracking. We don't know what you write or how you use the app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf no tiene anuncios, herramientas de análisis, cuentas ni rastreo. No sabemos qué escribes ni cómo usas la app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf n'a ni publicité, ni outil d'analyse, ni compte, ni suivi. Nous ne savons ni ce que tu écris, ni comment tu utilises l'app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf non ha pubblicità, strumenti di analisi, account né tracciamento. Non sappiamo cosa scrivi né come usi l'app."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O OpenLeaf não tem anúncios, ferramentas de análise, conta nem rastreamento. Não sabemos o que você escreve nem como usa o app."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf'te reklam, analiz aracı, hesap ya da izleme yok. Ne yazdığını da uygulamayı nasıl kullandığını da bilmiyoruz."
+          }
+        }
+      }
+    },
+    "Notların bu iPad'de": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Notizen bleiben auf diesem iPad"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notes stay on this iPad"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus notas están en este iPad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes notes restent sur cet iPad"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue note restano su questo iPad"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas notas ficam neste iPad"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notların bu iPad'de"
+          }
+        }
+      }
+    },
+    "Defterlerin uygulamanın içinde, bu iPad'de durur. Otomatik yedek ve eşitleme kapalıyken OpenLeaf onları hiçbir yere göndermez. iPad'in kendi iCloud yedeği açıksa iPadOS onları diğer uygulamalarla birlikte yedekler.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Notizbücher liegen in der App auf diesem iPad. Solange automatisches Backup und Synchronisierung aus sind, sendet OpenLeaf sie nirgendwohin. Ist das iCloud-Backup deines iPad an, sichert iPadOS sie zusammen mit deinen anderen Apps."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notebooks are stored inside the app, on this iPad. While automatic backup and sync are off, OpenLeaf sends them nowhere. If your iPad's own iCloud Backup is on, iPadOS backs them up along with your other apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus cuadernos se guardan dentro de la app, en este iPad. Mientras la copia automática y la sincronización estén desactivadas, OpenLeaf no los envía a ningún sitio. Si la copia de iCloud de tu iPad está activada, iPadOS los copia junto con tus otras apps."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes carnets sont stockés dans l'app, sur cet iPad. Tant que la sauvegarde automatique et la synchronisation sont désactivées, OpenLeaf ne les envoie nulle part. Si la sauvegarde iCloud de ton iPad est activée, iPadOS les sauvegarde avec tes autres apps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi quaderni sono salvati nell'app, su questo iPad. Finché backup automatico e sincronizzazione sono disattivati, OpenLeaf non li invia da nessuna parte. Se il backup iCloud dell'iPad è attivo, iPadOS li salva insieme alle altre app."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus cadernos ficam dentro do app, neste iPad. Enquanto o backup automático e a sincronização estiverem desativados, o OpenLeaf não os envia a lugar nenhum. Se o backup do iCloud do seu iPad estiver ativado, o iPadOS faz backup deles junto com seus outros apps."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defterlerin uygulamanın içinde, bu iPad'de durur. Otomatik yedek ve eşitleme kapalıyken OpenLeaf onları hiçbir yere göndermez. iPad'in kendi iCloud yedeği açıksa iPadOS onları diğer uygulamalarla birlikte yedekler."
+          }
+        }
+      }
+    },
+    "Yedek ve eşitleme senin hesabında": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup und Synchronisierung in deinem Konto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup and sync use your own account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia y la sincronización usan tu cuenta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde et synchro dans ton compte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup e sincronizzazione nel tuo account"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup e sincronização na sua conta"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek ve eşitleme senin hesabında"
+          }
+        }
+      }
+    },
+    "Otomatik yedek ya da iPad eşitleme açıksa notların yalnızca kendi iCloud hesabına ya da seçtiğin klasöre gider. Biz onlara erişemeyiz.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn automatisches Backup oder iPad-Synchronisierung an ist, gehen deine Notizen nur in dein eigenes iCloud-Konto oder in den Ordner, den du gewählt hast. Wir haben keinen Zugriff darauf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If automatic backup or iPad sync is on, your notes go only to your own iCloud account or to the folder you chose. We can't access them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si la copia automática o la sincronización entre iPads está activada, tus notas solo van a tu propia cuenta de iCloud o a la carpeta que elegiste. Nosotros no podemos acceder a ellas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si la sauvegarde automatique ou la synchronisation entre iPad est activée, tes notes vont uniquement dans ton propre compte iCloud ou dans le dossier que tu as choisi. Nous n'y avons pas accès."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se il backup automatico o la sincronizzazione tra iPad è attiva, le tue note vanno solo nel tuo account iCloud o nella cartella che hai scelto. Noi non possiamo accedervi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o backup automático ou a sincronização entre iPads estiver ativado, suas notas vão apenas para a sua própria conta do iCloud ou para a pasta que você escolheu. Nós não temos acesso a elas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik yedek ya da iPad eşitleme açıksa notların yalnızca kendi iCloud hesabına ya da seçtiğin klasöre gider. Biz onlara erişemeyiz."
+          }
+        }
+      }
+    },
+    "El yazın iPad'de okunur": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Handschrift wird auf dem iPad gelesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your handwriting is read on your iPad"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu escritura se lee en el iPad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton écriture est lue sur l'iPad"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua scrittura viene letta sull'iPad"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua escrita é lida no iPad"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El yazın iPad'de okunur"
+          }
+        }
+      }
+    },
+    "Arama için el yazın bu iPad'de, internet kullanılmadan tanınır. Okunan metin eşitlenmez ve yedeğe girmez.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Suche wird deine Handschrift auf diesem iPad ohne Internet erkannt. Der erkannte Text wird weder synchronisiert noch gesichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For search, your handwriting is recognized on this iPad without using the internet. The recognized text isn't synced or backed up."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para la búsqueda, tu escritura se reconoce en este iPad sin usar internet. El texto reconocido no se sincroniza ni entra en la copia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour la recherche, ton écriture est reconnue sur cet iPad sans utiliser Internet. Le texte reconnu n'est ni synchronisé ni sauvegardé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per la ricerca, la tua scrittura viene riconosciuta su questo iPad senza usare Internet. Il testo riconosciuto non viene sincronizzato né incluso nel backup."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para a busca, sua escrita é reconhecida neste iPad sem usar a internet. O texto reconhecido não é sincronizado nem entra no backup."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arama için el yazın bu iPad'de, internet kullanılmadan tanınır. Okunan metin eşitlenmez ve yedeğe girmez."
+          }
+        }
+      }
+    },
+    "Kilitler": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrous"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocchi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueios"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitler"
+          }
+        }
+      }
+    },
+    "Face ID ve Touch ID verini OpenLeaf hiç görmez; doğrulamayı iPadOS yapar. OpenLeaf PIN'inin kendisi saklanmaz: yalnızca geri çevrilemeyen bir özeti bu iPad'in anahtar zincirinde durur ve iCloud'a gitmez.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf sieht deine Face ID- oder Touch ID-Daten nie; die Prüfung übernimmt iPadOS. Deine OpenLeaf-PIN selbst wird nicht gespeichert: Nur ein nicht umkehrbarer Hash liegt im Schlüsselbund dieses iPad und geht nie in die iCloud."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf never sees your Face ID or Touch ID data; iPadOS does the checking. Your OpenLeaf PIN itself isn't stored: only an irreversible hash of it is kept in this iPad's keychain, and it never goes to iCloud."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf nunca ve tus datos de Face ID o Touch ID; la comprobación la hace iPadOS. Tu PIN de OpenLeaf no se guarda: solo se guarda un resumen irreversible en el llavero de este iPad, que nunca va a iCloud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf ne voit jamais tes données Face ID ou Touch ID ; c'est iPadOS qui vérifie. Ton code OpenLeaf lui-même n'est pas enregistré : seule une empreinte irréversible est gardée dans le trousseau de cet iPad, et elle ne va jamais dans iCloud."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf non vede mai i tuoi dati di Face ID o Touch ID: la verifica la fa iPadOS. Il tuo PIN di OpenLeaf non viene salvato: solo un'impronta irreversibile resta nel portachiavi di questo iPad e non va mai su iCloud."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O OpenLeaf nunca vê seus dados de Face ID ou Touch ID; quem verifica é o iPadOS. Seu PIN do OpenLeaf não é guardado: apenas um resumo irreversível fica nas chaves deste iPad e nunca vai para o iCloud."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID ve Touch ID verini OpenLeaf hiç görmez; doğrulamayı iPadOS yapar. OpenLeaf PIN'inin kendisi saklanmaz: yalnızca geri çevrilemeyen bir özeti bu iPad'in anahtar zincirinde durur ve iCloud'a gitmez."
+          }
+        }
+      }
+    },
+    "Kendi sunucun": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein eigener Server"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your own server"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu propio servidor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton propre serveur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo server"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu próprio servidor"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendi sunucun"
+          }
+        }
+      }
+    },
+    "Nextcloud gibi kendi sunucunu kullanıyorsan ve uygulaması Dosyalar'da görünüyorsa, Otomatik yedek > Klasör ile oradaki bir klasörü seçebilirsin. Her sağlayıcı kalıcı erişime izin vermez; çalışmazsa “Yedeği Dosyalar'a kaydet” ile elle yedekle.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du einen eigenen Server wie Nextcloud nutzt und seine App in Dateien erscheint, kannst du dort unter Automatisches Backup > Ordner einen Ordner wählen. Nicht jeder Anbieter erlaubt dauerhaften Zugriff; klappt es nicht, sichere von Hand mit „Backup in Dateien sichern“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you use your own server such as Nextcloud and its app shows up in Files, you can pick a folder there under Automatic Backup > Folder. Not every provider allows lasting access; if it doesn't work, back up by hand with “Save Backup to Files”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si usas tu propio servidor, como Nextcloud, y su app aparece en Archivos, puedes elegir allí una carpeta en Copia automática > Carpeta. No todos los proveedores permiten acceso permanente; si no funciona, haz la copia a mano con «Guardar copia en Archivos»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si tu utilises ton propre serveur, comme Nextcloud, et que son app apparaît dans Fichiers, tu peux y choisir un dossier dans Sauvegarde automatique > Dossier. Tous les fournisseurs n'autorisent pas un accès durable ; si ça ne marche pas, sauvegarde à la main avec « Enregistrer dans Fichiers »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usi un tuo server come Nextcloud e la sua app compare in File, puoi scegliere lì una cartella in Backup automatico > Cartella. Non tutti i fornitori consentono un accesso permanente; se non funziona, fai il backup a mano con “Salva backup in File”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se você usa seu próprio servidor, como o Nextcloud, e o app dele aparece no Arquivos, pode escolher uma pasta lá em Backup automático > Pasta. Nem todo provedor permite acesso permanente; se não funcionar, faça o backup manualmente com “Salvar backup no Arquivos”."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nextcloud gibi kendi sunucunu kullanıyorsan ve uygulaması Dosyalar'da görünüyorsa, Otomatik yedek > Klasör ile oradaki bir klasörü seçebilirsin. Her sağlayıcı kalıcı erişime izin vermez; çalışmazsa “Yedeği Dosyalar'a kaydet” ile elle yedekle."
+          }
+        }
+      }
+    },
+    "Kontrol edebilirsin": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst es prüfen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can check"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes comprobarlo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu peux vérifier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi verificarlo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode conferir"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrol edebilirsin"
+          }
+        }
+      }
+    },
+    "OpenLeaf açık kaynaktır. Buradaki her söz, GitHub'daki kodda herkesin görebileceği biçimde durur.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf ist Open Source. Jedes Versprechen auf dieser Seite kann jeder im Code auf GitHub nachprüfen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf is open source. Every promise on this page can be checked by anyone in its code on GitHub."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf es de código abierto. Cualquiera puede comprobar cada promesa de esta página en su código en GitHub."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf est open source. Chaque promesse de cette page peut être vérifiée par n'importe qui dans son code sur GitHub."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf è open source. Ogni promessa di questa pagina può essere verificata da chiunque nel suo codice su GitHub."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O OpenLeaf é de código aberto. Qualquer pessoa pode conferir cada promessa desta página no código dele no GitHub."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf açık kaynaktır. Buradaki her söz, GitHub'daki kodda herkesin görebileceği biçimde durur."
+          }
+        }
+      }
+    },
+    "Kaynak kodunu gör": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quellcode ansehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Source Code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver código fuente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir le code source"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi il codice sorgente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver código-fonte"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaynak kodunu gör"
+          }
+        }
+      }
+    },
+    "İçindekiler": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhalt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Índice"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sommaire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indice"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumário"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İçindekiler"
+          }
+        }
+      }
+    },
+    "PDF'in içindekiler tablosunu gösterir": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt das Inhaltsverzeichnis des PDF"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the PDF's table of contents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra el índice del PDF"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche la table des matières du PDF"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra l'indice del PDF"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra o sumário do PDF"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF'in içindekiler tablosunu gösterir"
+          }
+        }
+      }
+    },
+    "%@, sayfa %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, Seite %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, page %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, página %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, page %2$lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, pagina %2$lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, página %2$lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, sayfa %2$lld"
+          }
+        }
+      }
+    },
+    "Bağlantı açılsın mı?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link öffnen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open this link?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Abrir este enlace?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir ce lien ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprire questo link?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir este link?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı açılsın mı?"
+          }
+        }
+      }
+    },
+    "Bağlantıyı aç": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Link"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir enlace"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le lien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri link"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir link"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı aç"
+          }
+        }
+      }
+    },
+    "Geri alınacak bir şey yok": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts zum Widerrufen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to undo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada que deshacer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à annuler"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente da annullare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada para desfazer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri alınacak bir şey yok"
+          }
+        }
+      }
+    },
+    "Geri alındı": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widerrufen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshecho"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annullato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfeito"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri alındı"
+          }
+        }
+      }
+    },
+    "Yinelenecek bir şey yok": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts zum Wiederholen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to redo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada que rehacer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à rétablir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente da ripetere"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada para refazer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yinelenecek bir şey yok"
+          }
+        }
+      }
+    },
+    "Yinelendi": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederholt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rehecho"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétabli"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripetuto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refeito"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yinelendi"
+          }
+        }
+      }
+    },
+    "İki parmakla dokununca geri al": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit zwei Fingern tippen zum Widerrufen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two-finger tap to undo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca con dos dedos para deshacer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toucher à deux doigts pour annuler"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca con due dita per annullare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque com dois dedos para desfazer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki parmakla dokununca geri al"
+          }
+        }
+      }
+    },
+    "Üç parmakla dokununca yinelenir": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit drei Fingern tippen zum Wiederholen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three-finger tap to redo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca con tres dedos para rehacer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toucher à trois doigts pour rétablir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca con tre dita per ripetere"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque com três dedos para refazer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üç parmakla dokununca yinelenir"
+          }
+        }
+      }
+    },
+    "Keçeli": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filzstift"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felt-tip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotulador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feutre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pennarello"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidrográfica"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keçeli"
+          }
+        }
+      }
+    },
+    "Pastel boya": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachsmaler"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crayon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Craie grasse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastello"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giz de cera"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastel boya"
+          }
+        }
+      }
+    },
+    "Bugünün tarihini ekle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heutiges Datum einfügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Today's Date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir la fecha de hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter la date du jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi la data di oggi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar a data de hoje"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünün tarihini ekle"
+          }
+        }
+      }
+    },
+    "Yedek kapalı": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativado"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalı"
+          }
+        }
+      }
+    },
+    "PDF içindekiler": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF-Inhaltsverzeichnis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF Contents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Índice del PDF"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Table des matières du PDF"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indice del PDF"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumário do PDF"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF içindekiler"
+          }
+        }
+      }
+    },
+    "Sayfa görünümünde PDF'in içindekiler tablosu var. Bir başlığa dokun, o sayfaya git.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seitenübersicht zeigt jetzt das Inhaltsverzeichnis des PDFs. Tippe auf eine Überschrift, um zur Seite zu springen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page overview now shows the PDF's table of contents. Tap a heading to go to that page."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vista de páginas ahora muestra el índice del PDF. Toca un título para ir a esa página."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'aperçu des pages affiche maintenant la table des matières du PDF. Touche un titre pour aller à cette page."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La panoramica delle pagine ora mostra l'indice del PDF. Tocca un titolo per andare a quella pagina."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A visão geral das páginas agora mostra o sumário do PDF. Toque em um título para ir até a página."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayfa görünümünde PDF'in içindekiler tablosu var. Bir başlığa dokun, o sayfaya git."
+          }
+        }
+      }
+    },
+    "PDF bağlantıları çalışır": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF-Links funktionieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF Links Work"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los enlaces del PDF funcionan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les liens des PDF fonctionnent"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I link dei PDF funzionano"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links do PDF funcionam"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF bağlantıları çalışır"
+          }
+        }
+      }
+    },
+    "Bağlantıya parmakla dokun: sayfa bağlantısı o sayfaya gider, web bağlantısı sorup açılır.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe mit dem Finger auf einen Link: Seitenlinks springen zur Seite, Weblinks fragen vor dem Öffnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a link with your finger: page links jump to the page, web links ask before opening."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca un enlace con el dedo: los enlaces de página van a esa página y los enlaces web preguntan antes de abrirse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche un lien du doigt : les liens de page vont à la page, les liens web demandent avant de s'ouvrir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca un link con il dito: i link di pagina portano alla pagina, i link web chiedono prima di aprirsi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque em um link com o dedo: links de página vão até a página e links da web perguntam antes de abrir."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıya parmakla dokun: sayfa bağlantısı o sayfaya gider, web bağlantısı sorup açılır."
+          }
+        }
+      }
+    },
+    "İki parmakla geri al": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit zwei Fingern widerrufen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two-Finger Undo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer con dos dedos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler à deux doigts"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla con due dita"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfazer com dois dedos"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki parmakla geri al"
+          }
+        }
+      }
+    },
+    "İki parmakla dokun geri alsın, üç parmakla yinelesin. Yakınlaştırırken yüzde görünür.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe mit zwei Fingern zum Widerrufen, mit drei zum Wiederholen. Beim Zoomen siehst du die Prozentzahl."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap with two fingers to undo, three to redo. The zoom level shows while you pinch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca con dos dedos para deshacer y con tres para rehacer. Al hacer zoom verás el porcentaje."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche à deux doigts pour annuler, à trois pour rétablir. Le pourcentage s'affiche quand tu zoomes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca con due dita per annullare e con tre per ripetere. Mentre ingrandisci vedi la percentuale."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque com dois dedos para desfazer e com três para refazer. A porcentagem aparece enquanto você dá zoom."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki parmakla dokun geri alsın, üç parmakla yinelesin. Yakınlaştırırken yüzde görünür."
+          }
+        }
+      }
+    },
+    "Keçeli ve pastel boya": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filzstift und Wachsmaler"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felt-Tip and Crayon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotulador y cera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feutre et craie grasse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pennarello e pastello"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidrográfica e giz de cera"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keçeli ve pastel boya"
+          }
+        }
+      }
+    },
+    "İki yeni kalem türü. Her defter son kullandığın kalemi hatırlar.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei neue Stiftarten. Jedes Notizbuch merkt sich den zuletzt benutzten Stift."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two new pen types. Each notebook remembers the pen you used last."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos nuevos tipos de lápiz. Cada cuaderno recuerda el último que usaste."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux nouveaux types de stylo. Chaque carnet se souvient du dernier stylo utilisé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due nuovi tipi di penna. Ogni quaderno ricorda l'ultima penna che hai usato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dois novos tipos de caneta. Cada caderno lembra a última caneta que você usou."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki yeni kalem türü. Her defter son kullandığın kalemi hatırlar."
+          }
+        }
+      }
+    },
+    "Bugünün tarihi": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heutiges Datum"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's Date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date du jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data di oggi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data de hoje"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünün tarihi"
+          }
+        }
+      }
+    },
+    "Resim menüsünden sayfaya tek dokunuşla bugünün tarihini ekle.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge das heutige Datum mit einem Tippen über das Bildmenü ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add today's date to the page in one tap from the image menu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade la fecha de hoy a la página con un toque desde el menú de imagen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute la date du jour à la page en un geste depuis le menu Image."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi la data di oggi alla pagina con un tocco dal menu immagini."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione a data de hoje à página com um toque pelo menu de imagem."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resim menüsünden sayfaya tek dokunuşla bugünün tarihini ekle."
+          }
+        }
+      }
+    },
+    "Notlarının nerede durduğunu ve son yedeğin ne zaman alındığını yedek menüsünde gör.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Backup-Menü siehst du, wo deine Notizen liegen und wann das letzte Backup lief."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See where your notes are kept and when your last backup ran, right in the backup menu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulta en el menú de copia dónde se guardan tus notas y cuándo se hizo la última copia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vois dans le menu Sauvegarde où sont tes notes et quand a eu lieu la dernière sauvegarde."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nel menu backup vedi dove sono le tue note e quando è stato fatto l'ultimo backup."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veja no menu de backup onde suas notas ficam e quando foi o último backup."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notlarının nerede durduğunu ve son yedeğin ne zaman alındığını yedek menüsünde gör."
           }
         }
       }

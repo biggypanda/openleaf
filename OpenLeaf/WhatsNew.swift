@@ -5,7 +5,7 @@ import SwiftUI
 /// Yeni kuranlar bunu görmez: onlara ilk açılış tanıtımı çıkar.
 struct WhatsNew: View {
     /// Bu pencerenin tanıttığı sürüm (uygulama sürümüyle aynı olmak zorunda değil; yamada değişmez)
-    static let version = "1.1.4"
+    static let version = "1.1.5"
 
     @Environment(\.dismiss) private var dismiss
 
@@ -18,24 +18,24 @@ struct WhatsNew: View {
 
     private var items: [Item] {
         [
-            Item(symbol: "arrow.triangle.2.circlepath.icloud",
-                 title: String(localized: "iPad'ler arasında eşitle"),
-                 text: String(localized: "Defterlerin iCloud ile iPad'lerinde aynı kalır. Menüden açabilirsin.")),
-            Item(symbol: "text.magnifyingglass",
-                 title: String(localized: "El yazısında ara"),
-                 text: String(localized: "Arama artık elle yazdıklarını da bulur. Yazı iPad'de okunur, hiçbir yere gönderilmez.")),
-            Item(symbol: "lock.doc",
-                 title: String(localized: "Defter kilidi"),
-                 text: String(localized: "Tek bir defteri Face ID, Touch ID ya da iPad parolasıyla kilitle.")),
-            Item(symbol: "circle.grid.3x3",
-                 title: String(localized: "OpenLeaf PIN"),
-                 text: String(localized: "İstersen kilitler iPad parolası yerine yalnızca sana ait 6 haneli bir PIN ile açılır.")),
-            Item(symbol: "arrow.up.arrow.down",
-                 title: String(localized: "Dikey sayfa geçişi"),
-                 text: String(localized: "Sayfaları yukarı aşağı kaydırarak çevir. Defterin ⋯ menüsünden açılır.")),
-            Item(symbol: "squareshape.split.3x3",
-                 title: String(localized: "Seyès şablonu"),
-                 text: String(localized: "Fransız okul defterlerindeki büyük ızgaralı sayfa.")),
+            Item(symbol: "list.bullet.indent",
+                 title: String(localized: "PDF içindekiler"),
+                 text: String(localized: "Sayfa görünümünde PDF'in içindekiler tablosu var. Bir başlığa dokun, o sayfaya git.")),
+            Item(symbol: "link",
+                 title: String(localized: "PDF bağlantıları çalışır"),
+                 text: String(localized: "Bağlantıya parmakla dokun: sayfa bağlantısı o sayfaya gider, web bağlantısı sorup açılır.")),
+            Item(symbol: "arrow.uturn.backward",
+                 title: String(localized: "İki parmakla geri al"),
+                 text: String(localized: "İki parmakla dokun geri alsın, üç parmakla yinelesin. Yakınlaştırırken yüzde görünür.")),
+            Item(symbol: "paintbrush.pointed",
+                 title: String(localized: "Keçeli ve pastel boya"),
+                 text: String(localized: "İki yeni kalem türü. Her defter son kullandığın kalemi hatırlar.")),
+            Item(symbol: "calendar",
+                 title: String(localized: "Bugünün tarihi"),
+                 text: String(localized: "Resim menüsünden sayfaya tek dokunuşla bugünün tarihini ekle.")),
+            Item(symbol: "hand.raised",
+                 title: String(localized: "Gizlilik ve verilerin"),
+                 text: String(localized: "Notlarının nerede durduğunu ve son yedeğin ne zaman alındığını yedek menüsünde gör.")),
         ]
     }
 

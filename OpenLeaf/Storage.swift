@@ -209,7 +209,13 @@ final class NotebookStore: @unchecked Sendable {
         // Arama dizini kayıt sayılmaz: yazılamazsa eşitleme/yedek hata sayacı artmasın, sonra yeniden üretilir
         queue.async {
             guard FileManager.default.fileExists(atPath: url.deletingLastPathComponent().path) else { return }
-            try? data.write(to: url, options: .atomic)
+            guard (try? data.write(to: url, options: .atomic)) != nil else { return }
+            // iPad'in kendi iCloud yedeğine de girmesin (gizlilik sayfasındaki söz); atomik yazım dosyayı
+            // değiştirdiği için her yazımda yeniden işaretlenir
+            var u = url
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? u.setResourceValues(values)
         }
     }
 

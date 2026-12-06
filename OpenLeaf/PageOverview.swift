@@ -15,6 +15,9 @@ struct PageOverview: View {
     @State private var dragging: UUID?
     @State private var confirmDelete: Page?
     @State private var onlyBookmarks = false
+    /// PDF'in kendi içindekiler tablosu (yoksa boş; düğme de görünmez)
+    @State private var contents: [PDFContents.Entry] = []
+    @State private var showContents = false
 
     private var hasBookmarks: Bool { notebook.pages.contains(where: \.isBookmarked) }
     /// Gösterilen sayfalar, gerçek sıra numaralarıyla (filtrede numara değişmesin)
@@ -29,6 +32,27 @@ struct PageOverview: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if showContents {
+                contentsList
+            } else {
+                grid
+            }
+        }
+        .background(Y.bg.ignoresSafeArea())
+        .task { contents = PDFContents.entries(pdf) }
+        .confirmationDialog(deleteTitle, isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }),
+                            titleVisibility: .visible) {
+            Button("Sayfayı sil", role: .destructive) {
+                if let p = confirmDelete { delete(p) }
+                confirmDelete = nil
+            }
+            Button("Vazgeç", role: .cancel) { confirmDelete = nil }
+        } message: {
+            Text("Bu sayfadaki notlar kalıcı olarak silinir.")
+        }
+    }
+
+    private var grid: some View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 26) {
@@ -47,17 +71,47 @@ struct PageOverview: View {
                     }
                 }
             }
-        }
-        .background(Y.bg.ignoresSafeArea())
-        .confirmationDialog(deleteTitle, isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }),
-                            titleVisibility: .visible) {
-            Button("Sayfayı sil", role: .destructive) {
-                if let p = confirmDelete { delete(p) }
-                confirmDelete = nil
+    }
+
+    // MARK: İçindekiler
+
+    /// PDF'in içindekiler tablosu: başlığa dokununca o sayfaya gider. Açık sayfanın bulunduğu bölüm vurgulanır.
+    private var contentsList: some View {
+        let pdfPages = notebook.pages.map(\.pdfPage)
+        let targets = contents.map { PDFContents.notebookIndex(pdfPage: $0.pdfPage, in: pdfPages) }
+        // Açık sayfadan önce başlayan son bölüm
+        let here = targets.indices.last { targets[$0].map { $0 <= current } ?? false }
+        return ScrollViewReader { proxy in
+            List(contents) { e in
+                let target = targets[e.id]
+                let isHere = e.id == here
+                Button { if let target { onOpen(target) } } label: {
+                    HStack(spacing: 12) {
+                        Text(verbatim: e.title)
+                            .font(e.depth == 0 ? .body.weight(.semibold) : .body)
+                            .foregroundStyle(target == nil ? Y.ink3 : (isHere ? Y.accent : Y.ink))
+                            .lineLimit(2)
+                        Spacer(minLength: 12)
+                        if let target {
+                            Text(verbatim: "\(target + 1)")
+                                .font(.callout.monospacedDigit())
+                                .foregroundStyle(isHere ? Y.accent : Y.ink3)
+                        }
+                    }
+                    .padding(.leading, CGFloat(e.depth) * 22)
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(target == nil)
+                .listRowBackground(isHere ? Y.accent.opacity(0.08) : Color.clear)
+                .accessibilityLabel(target.map { String(localized: "\(e.title), sayfa \($0 + 1)") } ?? e.title)
+                .accessibilityAddTraits(isHere ? .isSelected : [])
+                .id(e.id)
             }
-            Button("Vazgeç", role: .cancel) { confirmDelete = nil }
-        } message: {
-            Text("Bu sayfadaki notlar kalıcı olarak silinir.")
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .onAppear { if let here { proxy.scrollTo(here, anchor: .center) } }
         }
     }
 
@@ -86,9 +140,31 @@ struct PageOverview: View {
             }
             Spacer()
 
+            if !contents.isEmpty {
+                Button {
+                    withAnimation(Y.spring) {
+                        showContents.toggle()
+                        if showContents { onlyBookmarks = false }
+                    }
+                } label: {
+                    Label("İçindekiler", systemImage: "list.bullet.indent")
+                        .padding(.horizontal, 12).frame(height: 34)
+                        .background(Capsule().fill(showContents ? Y.accent.opacity(0.14) : Color.clear))
+                        .overlay(Capsule().strokeBorder(showContents ? Y.accent : Y.line, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(showContents ? Y.accent : Y.ink2)
+                .accessibilityAddTraits(showContents ? .isSelected : [])
+                .accessibilityHint("PDF'in içindekiler tablosunu gösterir")
+                .padding(.trailing, 10)
+            }
+
             if hasBookmarks {
                 Button {
-                    withAnimation(Y.spring) { onlyBookmarks.toggle() }
+                    withAnimation(Y.spring) {
+                        onlyBookmarks.toggle()
+                        if onlyBookmarks { showContents = false }
+                    }
                 } label: {
                     Label("Yer imleri", systemImage: onlyBookmarks ? "bookmark.fill" : "bookmark")
                         .padding(.horizontal, 12).frame(height: 34)

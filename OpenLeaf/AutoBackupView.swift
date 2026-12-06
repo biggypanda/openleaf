@@ -42,7 +42,7 @@ struct AutoBackupSheet: View {
 
                     HStack(spacing: 12) {
                         placeRow(title: String(localized: "Klasör"),
-                                 detail: backup.folderName ?? String(localized: "Google Drive, Dropbox, OneDrive, USB bellek…"),
+                                 detail: backup.folderName ?? String(localized: "Google Drive, Dropbox, OneDrive, Nextcloud, USB bellek…"),
                                  icon: "folder", selected: backup.destination == .folder) {
                             if backup.folderName == nil { showFolderPicker = true } else { backup.useSavedFolder() }
                         }
