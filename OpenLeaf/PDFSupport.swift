@@ -66,7 +66,20 @@ extension Library {
     /// Yeni sayfalar defterin PDF dosyasının sonuna yazılır; böylece mevcut sayfaların numaraları değişmez.
     /// Defterin PDF'i yoksa (düz defter) oluşturulur. Birleştirme arka planda yapılır.
     func insertPDF(_ id: UUID, from source: URL, at index: Int) async throws -> Int {
-        guard let nb = notebooks.first(where: { $0.id == id }) else { return 0 }
+        guard let added = try await appendPDF(id, from: source) else { return 0 }
+        update(id) { nb in
+            let pages = (0..<added.count).map { Page(pdfPage: added.base + $0) }
+            nb.pages.insert(contentsOf: pages, at: min(max(index, 0), nb.pages.count))
+            nb.modified = Date()
+        }
+        scheduleThumbnail(id)
+        return added.count
+    }
+
+    /// Başka bir PDF'in sayfalarını defterin PDF dosyasının sonuna yazar; deftere sayfa eklemez.
+    /// İlk eklenen sayfanın PDF'teki sırasını ve eklenen sayfa sayısını döndürür (defter yoksa nil).
+    func appendPDF(_ id: UUID, from source: URL) async throws -> (base: Int, count: Int)? {
+        guard let nb = notebooks.first(where: { $0.id == id }) else { return nil }
         let dest = store.pdfURL(id)
         let hasPDF = nb.pdfFile != nil
         let added: (base: Int, count: Int) = try await Task.detached(priority: .userInitiated) {
@@ -105,14 +118,8 @@ extension Library {
         // Aranabilir metin yeniden çıkarılsın
         textCache[id] = nil
         try? FileManager.default.removeItem(at: store.textURL(id))
-        update(id) { nb in
-            nb.pdfFile = "source.pdf"
-            let pages = (0..<added.count).map { Page(pdfPage: added.base + $0) }
-            nb.pages.insert(contentsOf: pages, at: min(max(index, 0), nb.pages.count))
-            nb.modified = Date()
-        }
-        scheduleThumbnail(id)
-        return added.count
+        update(id) { $0.pdfFile = "source.pdf" }
+        return added
     }
 }
 

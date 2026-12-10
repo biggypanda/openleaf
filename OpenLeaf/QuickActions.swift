@@ -70,9 +70,23 @@ enum QuickAction: Equatable {
     @MainActor
     static func deliver(_ item: UIApplicationShortcutItem) -> Bool {
         guard let action = QuickAction(item) else { return false }
+        deliver(action as QuickAction)
+        return true
+    }
+
+    /// Widget bağlantısı, Kontrol Merkezi ya da Kısayollar'dan gelen istek
+    @MainActor
+    static func deliver(_ route: AppRoute) {
+        switch route {
+        case .newNote: deliver(QuickAction.newNote)
+        case .open(let id): deliver(QuickAction.open(id))
+        }
+    }
+
+    @MainActor
+    private static func deliver(_ action: QuickAction) {
         pending = action
         NotificationCenter.default.post(name: received, object: nil)
-        return true
     }
 }
 

@@ -6,6 +6,8 @@ struct OnboardingView: View {
     @Environment(AutoBackup.self) private var backup
     @Environment(\.dismiss) private var dismiss
     @State private var page = 0
+    /// "Başka uygulamadan taşı" rehberini açar (tanıtım kapandıktan sonra)
+    var onMigrate: () -> Void = {}
 
     private struct Page {
         var title: String
@@ -83,6 +85,21 @@ struct OnboardingView: View {
                 .frame(height: 40)
                 .opacity(asksBackup ? 1 : 0)
                 .disabled(!asksBackup)
+
+                // Başka uygulamadan gelenler için en hızlı başlangıç: defterlerini getirmek
+                Button {
+                    if asksBackup { backup.markAsked() }
+                    onMigrate()
+                    dismiss()
+                } label: {
+                    Label("GoodNotes ya da Notability'den mi geliyorsun? Defterlerini taşı", systemImage: "arrow.right.doc.on.clipboard")
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
+                }
+                .buttonStyle(.borderless)
+                .frame(minHeight: 36)
+                .opacity(isLast ? 1 : 0)
+                .disabled(!isLast)
             }
             .padding(.horizontal, 32)
             .padding(.bottom, 22)

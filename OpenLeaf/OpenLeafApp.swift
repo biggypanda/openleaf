@@ -18,6 +18,8 @@ struct OpenLeafApp: App {
         // İCloud eşitleme Library'den sonra kurulur; kapalıyken Library'ye hiçbir şey bağlamaz
         _sync = State(initialValue: SyncController(library: library,
                                                    state: SyncStateStore(root: SyncStateStore.varsayilanKok)))
+        // Kısayollar, Siri ve Kontrol Merkezi'nden gelen niyetler ana ekran kısayollarıyla aynı yoldan açılır
+        IntentInbox.handler = { QuickAction.deliver($0) }
     }
 
     var body: some Scene {
@@ -56,6 +58,7 @@ struct OpenLeafApp: App {
                 QuickAction.refresh(lastNotebook: LastOpened.notebook.flatMap { id in
                     library.notebooks.first { $0.id == id && !$0.trashed }
                 })
+                WidgetSnapshotWriter.write(library)
             case .active:
                 // iCloud oturumu bu arada açılmış ya da kapanmış olabilir
                 backup.refresh()
