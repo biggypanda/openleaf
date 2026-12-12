@@ -1174,6 +1174,23 @@ final class CanvasController {
     weak var canvas: OpenLeafCanvas?
     var canUndo = false
     var canRedo = false
+    /// Kementle seçili vuruş sayısı (yalnızca iPadOS 27'de bilinir; öncesinde hep 0)
+    var selectedStrokes = 0
+
+    /// Seçimi okur (iPadOS 27)
+    func updateSelection() {
+        guard #available(iOS 27.0, *), let canvas else { return }
+        let n = canvas.selection.count
+        if selectedStrokes != n { selectedStrokes = n }
+    }
+
+    /// Sayfadaki (seçim varsa yalnızca seçili) el yazısının metni
+    func recognizedText() async -> String {
+        guard let canvas else { return "" }
+        var selection: Set<UUID> = []
+        if #available(iOS 27.0, *) { selection = canvas.selection }
+        return await HandwritingText.recognize(canvas.drawing, selection: selection)
+    }
 
     func addNote() { canvas?.addNote() }
     func addImage(file: String, pixelSize: CGSize, width: CGFloat? = nil) {
@@ -1423,6 +1440,17 @@ struct CanvasRepresentable: UIViewRepresentable {
             coord.itemsAsked = remoteItemsVersion
             coord.remoteItemsArrived(c)
         }
+        if coord.loaded, coord.pageID == pageID {
+            // Kâğıt ya da şablon değişti (Kâğıdı değiştir): açık sayfa da hemen yeni deseni göstersin
+            if c.style != paper {
+                c.style = paper
+                c.paper.style = paper
+            }
+            if c.paper.pdfPage !== pdfPage {
+                c.paper.pdfPage = pdfPage
+                c.overrideUserInterfaceStyle = isPDF || pdfPage != nil ? .light : .unspecified
+            }
+        }
         applySettings(c)
         c.pullPaging = verticalPaging && onPageSwipe != nil ? (next: hasNextPage, previous: hasPreviousPage) : nil
         coord.oneFingerSwipes.forEach { $0.isEnabled = pencilOnly }
@@ -1539,6 +1567,11 @@ struct CanvasRepresentable: UIViewRepresentable {
             work?.cancel(); work = nil
             changedSinceSave = false
             parent.onChange(pid, c.canonicalData)
+        }
+
+        /// iPadOS 27: kement seçimi değişti ("metin olarak kopyala" düğmesi bunu izler)
+        func canvasViewSelectionDidChange(_ canvasView: PKCanvasView) {
+            parent.controller.updateSelection()
         }
 
         func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) {

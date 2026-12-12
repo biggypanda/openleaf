@@ -202,9 +202,12 @@ struct Notebook: Identifiable, Codable, Equatable {
     var folder: UUID? = nil
     /// Kilitliyse açmak, paylaşmak ve çoğaltmak Face ID / parola ister; içeriği küçük resimde ve aramada görünmez
     var locked = false
+    /// PDF dosyasında kullanıcı şablonu olarak eklenmiş sayfaların sırası. "Tüm sayfalara uygula" yalnızca
+    /// düz kâğıtlı ve şablonlu sayfaları değiştirir; içe aktarılmış PDF sayfalarına dokunmaz. Eşitlenmez.
+    var templatePages: Set<Int>? = nil
 
     enum CodingKeys: String, CodingKey {
-        case id, title, subtitle, kind, cover, paper, size, pages, favorite, trashed, created, modified, pdfFile, pdfAspect, folder, locked
+        case id, title, subtitle, kind, cover, paper, size, pages, favorite, trashed, created, modified, pdfFile, pdfAspect, folder, locked, templatePages
     }
 
     /// Kanonik sayfa boyutu (genişlik 768 pt)
@@ -246,6 +249,7 @@ extension Notebook {
         pdfAspect = try c.decodeIfPresent(Double.self, forKey: .pdfAspect)
         folder = try c.decodeIfPresent(UUID.self, forKey: .folder)
         locked = try c.decodeIfPresent(Bool.self, forKey: .locked) ?? false
+        templatePages = try? c.decodeIfPresent(Set<Int>.self, forKey: .templatePages)
     }
 
 }
@@ -545,9 +549,9 @@ final class Library {
         }
     }
 
-    func insertPage(_ id: UUID, at index: Int) {
+    func insertPage(_ id: UUID, at index: Int, pdfPage: Int? = nil) {
         update(id) { nb in
-            nb.pages.insert(Page(), at: min(max(index, 0), nb.pages.count))
+            nb.pages.insert(Page(pdfPage: pdfPage), at: min(max(index, 0), nb.pages.count))
             nb.modified = Date()
         }
     }

@@ -56,6 +56,8 @@ struct LibraryView: View {
     @State private var showImporter = false
     /// Başka not uygulamasından taşıma rehberi
     @State private var showGuide = false
+    /// Tanıtımın son sayfasında "defterlerini taşı" seçildi: tanıtım kapanınca rehber açılır
+    @State private var guideAfterOnboarding = false
     @State private var importError: String?
     /// Toplu içe aktarma: ilerleme (toplam 0 = hazırlanıyor), iptal edilebilen iş ve bitince özet
     @State private var importProgress: (done: Int, total: Int)?
@@ -155,7 +157,9 @@ struct LibraryView: View {
             }
         }
         // Başka uygulamadan "OpenLeaf'te aç" / Paylaş > OpenLeaf ile gelen PDF
-        .onOpenURL { url in openIncoming(url) }
+        .onOpenURL { url in
+            if let route = AppRoute(url: url) { QuickAction.deliver(route) } else { openIncoming(url) }
+        }
         // Ana ekran kısayolu: uygulama açıkken gelen ya da uygulamayı başlatan
         .onReceive(NotificationCenter.default.publisher(for: QuickAction.received)) { _ in handleQuickAction() }
         .task { handleQuickAction() }
@@ -209,9 +213,14 @@ struct LibraryView: View {
         }
         .sheet(isPresented: $showOnboarding, onDismiss: {
             onboardingSeen = true
-            considerBackupPrompts()
+            if guideAfterOnboarding {
+                guideAfterOnboarding = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGuide = true }
+            } else {
+                considerBackupPrompts()
+            }
         }) {
-            OnboardingView()
+            OnboardingView { guideAfterOnboarding = true }
         }
         .onAppear {
             if !onboardingSeen {
@@ -265,12 +274,19 @@ struct LibraryView: View {
             ActivityView(items: [file.url]).ignoresSafeArea()
         }
         .sheet(isPresented: $showNew) {
-            NewNotebookSheet { nb in
+            NewNotebookSheet { nb, template in
                 var nb = nb
                 nb.folder = currentFolder
                 let id = library.create(nb)
                 showNew = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { openDoc = OpenDoc(id: id) }
+                Task {
+                    // Kullanıcı şablonu defterin PDF'ine eklenir; defter şablon hazır olunca açılır
+                    if let template {
+                        try? await library.applyTemplate(id, template: TemplateShelf.shared.url(template))
+                    }
+                    try? await Task.sleep(for: .seconds(0.45))
+                    openDoc = OpenDoc(id: id)
+                }
             }
         }
     }
@@ -621,15 +637,41 @@ struct LibraryView: View {
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
                     .controlSize(.large)
-                Button("Başka uygulamadan taşı", systemImage: "arrow.right.doc.on.clipboard") { showGuide = true }
-                    .disabled(importProgress != nil)
-                    .buttonStyle(.borderless)
             }
-            .frame(maxWidth: .infinity, minHeight: 420)
+            .frame(maxWidth: .infinity, minHeight: 360)
+            switcherCard
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
         } else {
             ContentUnavailableView(title, systemImage: icon, description: Text(text))
                 .frame(maxWidth: .infinity, minHeight: 420)
         }
+    }
+
+    /// Boş kütüphanede: başka uygulamadan gelenlere tüm defterlerini tek seferde getirmeyi önerir
+    private var switcherCard: some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: "arrow.right.doc.on.clipboard")
+                .font(.system(size: 26, weight: .regular))
+                .foregroundStyle(Y.accent)
+                .frame(width: 40)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Başka uygulamadan mı geliyorsun?")
+                    .font(.headline).foregroundStyle(Y.ink)
+                Text("GoodNotes, Notability ya da başka bir uygulamadaki defterlerini PDF olarak dışa aktar, hepsini tek seferde buraya getir. Klasörlerin korunur.")
+                    .font(.subheadline).foregroundStyle(Y.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Defterlerini taşı") { showGuide = true }
+                    .disabled(importProgress != nil)
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .padding(.top, 6)
+            }
+        }
+        .padding(20)
+        .background(Y.surface, in: RoundedRectangle(cornerRadius: Y.rL, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Y.rL, style: .continuous).strokeBorder(Y.line))
     }
 
     /// Bağlam menüsü kapanırken kütüphane değişirse kart, yerine dönemeden birkaç saniye havada asılı kalıyor.

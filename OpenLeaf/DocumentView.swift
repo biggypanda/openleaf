@@ -167,6 +167,12 @@ struct DocumentView: View {
     @State private var goToShown = false
     /// PDF'den sayfa ekleme
     @State private var showPDFPicker = false
+    /// "Metin olarak kopyala" sonrası kısa bilgi
+    @State private var textNotice: String?
+    @State private var recognizing = false
+    /// Kullanıcı şablonları ve "kâğıdı değiştir" sayfası
+    @State private var shelf = TemplateShelf.shared
+    @State private var showPaperSheet = false
     @State private var insertingPDF = false
     @State private var pdfError: String?
     @State private var goToText = ""
@@ -259,6 +265,16 @@ struct DocumentView: View {
                 }
                 .clipped()
                 .ignoresSafeArea(edges: .bottom)
+                // iPadOS 27: kementle yazı seçilince metin olarak kopyalama düğmesi çıkar
+                .overlay(alignment: .top) {
+                    if controller.selectedStrokes > 0 || textNotice != nil {
+                        textCopyBar
+                            .padding(.top, 12)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                }
+                .animation(Y.quick, value: controller.selectedStrokes > 0)
+                .animation(Y.quick, value: textNotice)
             }
             .coordinateSpace(.named("belge"))
 
@@ -292,6 +308,23 @@ struct DocumentView: View {
             }
         }
         .photosPicker(isPresented: $showPhotos, selection: $photoItem, matching: .images)
+        .sheet(isPresented: $showPaperSheet) {
+            if let nb = library.notebooks.first(where: { $0.id == id }) {
+                PaperChangeSheet(current: nb.paper) { choice in
+                    showPaperSheet = false
+                    switch choice {
+                    case .builtin(let style): library.applyPaper(id, style)
+                    case .custom(let t):
+                        Task {
+                            do {
+                                try await library.applyTemplate(id, template: shelf.url(t))
+                                reloadPDF()
+                            } catch { pdfError = error.localizedDescription }
+                        }
+                    }
+                }
+            }
+        }
         .sheet(item: $sharing) { file in ActivityView(items: [file.url]).ignoresSafeArea() }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { insertImage($0) }.ignoresSafeArea()
@@ -462,6 +495,21 @@ struct DocumentView: View {
                     iconButton("chevron.down", "Sonraki sayfa") { go(p + 1, nb) }.disabled(p >= nb.pages.count - 1)
                     Menu {
                         Button("Boş sayfa", systemImage: "doc") { addPage(after: p) }
+                        // Şablonlu sayfadayken aynı şablonla devam etmek en sık istenen şey
+                        if let tp = nb.pages[p].pdfPage, nb.templatePages?.contains(tp) == true {
+                            Button("Aynı şablonla sayfa", systemImage: "doc.on.doc") {
+                                library.insertPage(id, at: p + 1, pdfPage: tp)
+                                forward = true
+                                turn(to: p + 1)
+                            }
+                        }
+                        if !shelf.items.isEmpty {
+                            Menu("Şablondan sayfa", systemImage: "rectangle.stack") {
+                                ForEach(shelf.items) { t in
+                                    Button(t.name) { addTemplatePage(t.id, after: p) }
+                                }
+                            }
+                        }
                         Button("PDF'den sayfa ekle…", systemImage: "doc.richtext") { showPDFPicker = true }
                     } label: {
                         Image(systemName: "doc.badge.plus").font(.system(size: 17)).frame(width: 40, height: 40)
@@ -516,7 +564,12 @@ struct DocumentView: View {
                              showsPaging: nb.isPaged,
                              favorite: nb.favorite,
                              canDeletePage: nb.isPaged && nb.pages.count > 1,
+                             canChangePaper: nb.kind == .defter,
                              toggleFavorite: { library.update(id) { $0.favorite.toggle() } },
+                             changePaper: {
+                                 showMore = false
+                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showPaperSheet = true }
+                             },
                              deletePage: {
                                  showMore = false
                                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { confirmDelete = true }
@@ -786,6 +839,10 @@ struct DocumentView: View {
                 Button { printPDF(nb) { PDFExporter.render(nb, library: library, only: page) } } label: {
                     Label(nb.isPaged ? "Bu sayfayı yazdır" : "Yazdır", systemImage: "printer")
                 }
+                Button { copyText() } label: {
+                    Label("Yazıyı metin olarak kopyala", systemImage: "text.viewfinder")
+                }
+                .disabled(recognizing)
             }
             if nb.isPaged {
                 Section("Tüm defter") {
@@ -874,6 +931,67 @@ struct DocumentView: View {
     private func goTo(_ text: String, _ nb: Notebook) {
         guard let n = Int(text.trimmingCharacters(in: .whitespaces)) else { return }
         go(min(max(n, 1), nb.pages.count) - 1, nb)
+    }
+
+    /// Kementle seçilen (yoksa sayfadaki) el yazısını metne çevirip panoya koyar
+    private func copyText() {
+        guard !recognizing else { return }
+        recognizing = true
+        Task {
+            let text = await controller.recognizedText().trimmingCharacters(in: .whitespacesAndNewlines)
+            recognizing = false
+            if text.isEmpty {
+                textNotice = String(localized: "Okunacak el yazısı bulunamadı")
+            } else {
+                UIPasteboard.general.string = text
+                textNotice = String(localized: "Metin kopyalandı")
+            }
+            let shown = textNotice
+            try? await Task.sleep(for: .seconds(2))
+            if textNotice == shown { textNotice = nil }
+        }
+    }
+
+    private var textCopyBar: some View {
+        Group {
+            if let textNotice {
+                Label(textNotice, systemImage: "checkmark.circle.fill")
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+            } else {
+                Button { copyText() } label: {
+                    HStack(spacing: 8) {
+                        if recognizing { ProgressView().controlSize(.small) } else { Image(systemName: "text.viewfinder") }
+                        Text("Metin olarak kopyala")
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(recognizing)
+            }
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Color(hex: 0xF1ECDF))
+        .background(Color(hex: 0x2A2824).opacity(0.92), in: Capsule())
+    }
+
+    private func addTemplatePage(_ template: UUID, after p: Int) {
+        Task {
+            do {
+                try await library.addTemplatePage(id, template: shelf.url(template), at: p + 1)
+                reloadPDF()
+                forward = true
+                turn(to: p + 1)
+            } catch {
+                pdfError = error.localizedDescription
+            }
+        }
+    }
+
+    /// Defterin PDF'i değişti (şablon eklendi): yeni sayfaları görmek için yeniden aç
+    private func reloadPDF() {
+        guard let nb = library.notebooks.first(where: { $0.id == id }) else { return }
+        pdfDoc = library.pdfURL(nb).flatMap { PDFDocument(url: $0) }
     }
 
     private func addPage(after p: Int) {
@@ -1355,7 +1473,9 @@ struct MoreMenu: View {
     var showsPaging: Bool
     var favorite: Bool
     var canDeletePage: Bool
+    var canChangePaper: Bool
     var toggleFavorite: () -> Void
+    var changePaper: () -> Void
     var deletePage: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -1398,6 +1518,16 @@ struct MoreMenu: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            if canChangePaper {
+                Divider()
+                Button(action: changePaper) {
+                    Label("Kâğıdı değiştir…", systemImage: "doc.text.below.ecg")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 12)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
             if canDeletePage {
                 Divider()
                 Button(role: .destructive, action: deletePage) {

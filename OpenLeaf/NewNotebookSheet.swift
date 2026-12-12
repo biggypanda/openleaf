@@ -1,8 +1,12 @@
 import SwiftUI
 
 struct NewNotebookSheet: View {
-    var onCreate: (Notebook) -> Void
+    /// Yeni defter ve seçildiyse kullanıcı şablonu
+    var onCreate: (Notebook, UUID?) -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var shelf = TemplateShelf.shared
+    /// Seçili kullanıcı şablonu (seçiliyse hazır kâğıdın yerine geçer)
+    @State private var custom: UUID?
     @State private var title = ""
     @State private var cover: CoverStyle = .ketenYesil
     @State private var paper: PaperStyle = .cizgili
@@ -16,7 +20,7 @@ struct NewNotebookSheet: View {
                     CoverView(style: cover, title: title.isEmpty ? String(localized: "Adsız defter") : title)
                         .frame(width: 180)
                         .animation(Y.spring, value: cover)
-                    Text("\(cover.name) · \(paper.name) · \(size.name)").font(.footnote).foregroundStyle(Y.ink3)
+                    Text("\(cover.name) · \(paperName) · \(size.name)").font(.footnote).foregroundStyle(Y.ink3)
                 }
                 .padding(.top, 8)
 
@@ -53,18 +57,30 @@ struct NewNotebookSheet: View {
                                             .frame(width: 58, height: 76)
                                             .overlay {
                                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                    .strokeBorder(p == paper ? Y.accent : Y.line, lineWidth: p == paper ? 2.5 : 1)
+                                                    .strokeBorder(p == paper && custom == nil ? Y.accent : Y.line, lineWidth: p == paper && custom == nil ? 2.5 : 1)
                                             }
-                                        Text(p.name).font(.caption).foregroundStyle(p == paper ? Y.accent : Y.ink2)
+                                        Text(p.name).font(.caption).foregroundStyle(p == paper && custom == nil ? Y.accent : Y.ink2)
                                             .lineLimit(1).fixedSize()
                                     }
                                     .frame(minWidth: 58)
                                     .contentShape(Rectangle())
-                                    .onTapGesture { paper = p }
+                                    .onTapGesture { paper = p; custom = nil }
                                     .accessibilityElement(children: .ignore)
                                     .accessibilityLabel(p.name)
-                                    .accessibilityAddTraits(p == paper ? [.isButton, .isSelected] : .isButton)
+                                    .accessibilityAddTraits(p == paper && custom == nil ? [.isButton, .isSelected] : .isButton)
                                 }
+                                ForEach(shelf.items) { t in
+                                    TemplateSwatch(template: t, selected: custom == t.id)
+                                        .contentShape(Rectangle())
+                                        .onTapGesture { custom = t.id }
+                                        .contextMenu {
+                                            Button("Şablonu sil", systemImage: "trash", role: .destructive) {
+                                                if custom == t.id { custom = nil }
+                                                shelf.remove(t.id)
+                                            }
+                                        }
+                                }
+                                AddTemplateButton { custom = $0.id }
                             }
                             .padding(.vertical, 3).padding(.horizontal, 2)
                         }
@@ -87,13 +103,19 @@ struct NewNotebookSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Oluştur") {
-                        onCreate(Notebook(title: title.isEmpty ? String(localized: "Adsız defter") : title, cover: cover, paper: paper, size: size))
+                        onCreate(Notebook(title: title.isEmpty ? String(localized: "Adsız defter") : title, cover: cover, paper: paper, size: size),
+                                 custom)
                     }
                     .fontWeight(.semibold)
                 }
             }
         }
         .presentationSizing(TallFormSizing())
+    }
+
+    private var paperName: String {
+        if let custom, let t = shelf.items.first(where: { $0.id == custom }) { return t.name }
+        return paper.name
     }
 
     private func coverSwatch(_ c: CoverStyle) -> some View {

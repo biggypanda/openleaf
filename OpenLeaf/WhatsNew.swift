@@ -18,6 +18,15 @@ struct WhatsNew: View {
 
     private var items: [Item] {
         [
+            Item(symbol: "widget.small",
+                 title: String(localized: "Widget ve Kontrol Merkezi"),
+                 text: String(localized: "Son defterlerini ana ekrandan aç. Kontrol Merkezi'nden ya da Kısayollar'dan tek dokunuşla hızlı not başlat.")),
+            Item(symbol: "text.viewfinder",
+                 title: String(localized: "El yazısını metin olarak kopyala"),
+                 text: String(localized: "Paylaş menüsünden sayfadaki yazıyı metne çevirip kopyala. iPadOS 27'de kementle seçtiğin kısmı da.")),
+            Item(symbol: "doc.text.below.ecg",
+                 title: String(localized: "Kendi şablonların"),
+                 text: String(localized: "Bir PDF sayfasını ya da görseli şablon yap. Diğer seçeneklerden kâğıdı bütün deftere uygula.")),
             Item(symbol: "list.bullet.indent",
                  title: String(localized: "PDF içindekiler"),
                  text: String(localized: "Sayfa görünümünde PDF'in içindekiler tablosu var. Bir başlığa dokun, o sayfaya git.")),
