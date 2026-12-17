@@ -268,5 +268,41 @@ check("yedekDiziniYoksaHata") { box in
     } catch BackupEngine.Failure.backupUnreadable {}
 }
 
+check("zorunluDosyaYoksaGeriYuklenmez") { box in
+    let (a, b) = try box.seed()
+    try box.backUp([a, b])
+    // Dizinde PDF'i olan defterin dosyası yedekte yok (ör. iCloud'dan henüz inmedi)
+    let target = box.root.appendingPathComponent("yeni/\(a.uuidString)")
+    do {
+        _ = try BackupEngine.restoreNotebook(a, from: box.dest, to: target, coordinated: false, required: ["source.pdf"])
+        throw Fail(description: "hata vermeliydi")
+    } catch BackupEngine.Failure.backupUnreadable {}
+    // Klasörü hiç olmayan defter de zorunlu dosya isterse hata
+    let missing = UUID()
+    do {
+        _ = try BackupEngine.restoreNotebook(missing, from: box.dest, to: box.root.appendingPathComponent("yok"),
+                                             coordinated: false, required: ["img-1.jpg"])
+        throw Fail(description: "hata vermeliydi (klasör yok)")
+    } catch BackupEngine.Failure.backupUnreadable {}
+    // Zorunlu dosyalar yerindeyse sorun yok
+    let n = try BackupEngine.restoreNotebook(a, from: box.dest, to: target, coordinated: false, required: ["s1.drawing"])
+    try expect(n == 2, "2 dosya gelmeli: \(n)")
+}
+
+check("kopyaOlarakGeriYuklemeAdlariDegistirir") { box in
+    let (a, b) = try box.seed()
+    try box.backUp([a, b])
+    let target = box.root.appendingPathComponent("kopya")
+    let n = try BackupEngine.restoreNotebook(a, from: box.dest, to: target, coordinated: false,
+                                             rename: ["s1.drawing": "y1.drawing"])
+    try expect(n == 2, "2 dosya gelmeli: \(n)")
+    let names = try fm.contentsOfDirectory(atPath: target.path).sorted()
+    try expect(names == ["s2.drawing", "y1.drawing"], "gelenler: \(names)")
+    let original = try Data(contentsOf: box.localDir(a).appendingPathComponent("s1.drawing"))
+    try expect(original == (try Data(contentsOf: target.appendingPathComponent("y1.drawing"))), "içerik aynı değil")
+    // Yedek olduğu gibi kalır
+    try expect(box.destText(a, "s1.drawing") != nil, "yedekteki dosya gitti")
+}
+
 print(failures == 0 ? "Hepsi geçti." : "\(failures) denetim kaldı.")
 exit(failures == 0 ? 0 : 1)

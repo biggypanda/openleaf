@@ -109,7 +109,7 @@ struct BackupEngine {
                 continue
             }
             let names = Self.fileNames(in: srcDir)
-            for name in names {
+            for name in names.sorted() {
                 let key = id + "/" + name
                 let src = srcDir.appendingPathComponent(name)
                 guard let stamp = Self.stamp(src) else { continue }
@@ -216,17 +216,23 @@ struct BackupEngine {
     }
 
     /// Bir defterin dosyalarını yerel klasöre kopyalar; var olan yerel dosyalara dokunmaz.
+    /// `required`: defterin kaydına göre yedekte olması gereken dosyalar (PDF, resimler). Biri yoksa (ör. iCloud'dan
+    /// henüz inmedi) hiçbir şey kopyalanmaz ve hata döner; boş bir defter "geri yüklendi" diye eklenmesin.
+    /// `rename`: yedekteki ad → yerel ad (kopya olarak geri yüklerken sayfa dosyaları yeni kimliklerle adlanır).
     /// Kopyalanan dosya sayısını döner.
     @discardableResult
     static func restoreNotebook(_ id: UUID, from backup: URL, to localDir: URL, coordinated: Bool,
+                                required: Set<String> = [], rename: [String: String] = [:],
                                 isCancelled: () -> Bool = { false }) throws -> Int {
         let fm = FileManager.default
         let srcDir = backup.appendingPathComponent(notebooksName, isDirectory: true)
             .appendingPathComponent(id.uuidString, isDirectory: true)
+        let names = fileNames(in: srcDir)
+        guard required.isSubset(of: names) else { throw Failure.backupUnreadable }
         try fm.createDirectory(at: localDir, withIntermediateDirectories: true)
         var count = 0
-        for name in fileNames(in: srcDir) {
-            let dst = localDir.appendingPathComponent(name)
+        for name in names.sorted() {
+            let dst = localDir.appendingPathComponent(rename[name] ?? name)
             if fm.fileExists(atPath: dst.path) { continue }
             if isCancelled() { throw Failure.cancelled }
             // Önce yanına kopyala, sonra adını değiştir: yarım dosya hiç görünmesin
@@ -262,7 +268,7 @@ struct BackupEngine {
 
     /// Klasördeki yedeklenebilir düz dosyaların adları. Alt klasörler, gizli dosyalar ve küçük resim alınmaz.
     /// Henüz inmemiş iCloud dosyaları eski biçimde ".ad.icloud" olarak görünebilir; gerçek adına çevrilir.
-    private static func fileNames(in dir: URL) -> [String] {
+    private static func fileNames(in dir: URL) -> Set<String> {
         let items = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey])) ?? []
         var names: Set<String> = []
         for url in items {
@@ -272,7 +278,7 @@ struct BackupEngine {
             if name.isEmpty || name.hasPrefix(".") || skipped.contains(name) { continue }
             names.insert(name)
         }
-        return names.sorted()
+        return names
     }
 
     private static func stamp(_ url: URL) -> Stamp? {
@@ -301,9 +307,17 @@ struct BackupEngine {
             do {
                 _ = try fm.replaceItemAt(url, withItemAt: staged)
             } catch {
-                // Başka bir birimdeki hedefte yer değiştirme çalışmayabilir
-                try fm.removeItem(at: url)
-                try fm.moveItem(at: staged, to: url)
+                // Başka bir birimdeki hedefte yer değiştirme çalışmayabilir. Eskisi önce yanına alınır, yenisi yerine
+                // konamazsa geri gelir: arada kesilse bile hedefte ya eski ya yeni dosya bulunur (ya da yanındaki kopya).
+                let aside = url.deletingLastPathComponent().appendingPathComponent("." + UUID().uuidString + ".eski")
+                try fm.moveItem(at: url, to: aside)
+                do {
+                    try fm.moveItem(at: staged, to: url)
+                } catch {
+                    try? fm.moveItem(at: aside, to: url)
+                    throw error
+                }
+                try? fm.removeItem(at: aside)
             }
         }
     }
