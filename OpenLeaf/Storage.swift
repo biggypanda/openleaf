@@ -47,7 +47,7 @@ final class NotebookStore: @unchecked Sendable {
     func textURL(_ id: UUID) -> URL { dir(id).appendingPathComponent("text.txt") }
     func thumbURL(_ id: UUID) -> URL { dir(id).appendingPathComponent("thumb.png") }
     func inkIndexURL(_ id: UUID) -> URL { dir(id).appendingPathComponent(Self.inkIndexName) }
-    static let inkIndexName = "ink.json"
+    static let inkIndexName = BackupEngine.inkIndexName
 
     // MARK: Dizin
 

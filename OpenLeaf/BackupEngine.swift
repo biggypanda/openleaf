@@ -46,7 +46,10 @@ struct BackupEngine {
     static let infoName = "cihaz.json"
     static let notebooksName = "Defterler"
     /// Yedeğe alınmayan dosyalar (geri yüklenince yeniden üretilir)
-    static let skipped: Set<String> = ["thumb.png", NotebookStore.inkIndexName]
+    static let skipped: Set<String> = ["thumb.png", inkIndexName]
+    /// El yazısı arama dizini her cihazda yeniden üretilir, yedeklenmez. Ad burada tanımlı ki bu dosya
+    /// Mac'teki denetimde (Tests/BackupEngineCheck) tek başına derlenebilsin; `NotebookStore` aynı adı kullanır.
+    static let inkIndexName = "ink.json"
 
     /// Yerel depo kökü (Belgeler/OpenLeaf)
     let source: URL
