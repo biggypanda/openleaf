@@ -25416,6 +25416,1392 @@
           }
         }
       }
+    },
+    "Başka bir geri yükleme sürüyor. Bitince yeniden dene.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine andere Wiederherstellung läuft gerade. Versuch es noch einmal, wenn sie fertig ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another restore is in progress. Try again when it's done."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay otra restauración en curso. Vuelve a intentarlo cuando termine."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre restauration est en cours. Réessaie quand elle sera terminée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È in corso un altro ripristino. Riprova quando sarà finito."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outra restauração está em andamento. Tente de novo quando terminar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir geri yükleme sürüyor. Bitince yeniden dene."
+          }
+        }
+      }
+    },
+    " (yedekten)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (aus Backup)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (from backup)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (de la copia)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (de la sauvegarde)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (dal backup)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (do backup)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (yedekten)"
+          }
+        }
+      }
+    },
+    "Geri yükleme yalnızca bu iPad'de olmayan defterleri ekler. Var olan defterlerine dokunmaz, hiçbir şeyi silmez. Bir defterin yedekteki hâlini istiyorsan “Defterler”den kopyasını al; defteri silmen gerekmez.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Wiederherstellen werden nur Notizbücher hinzugefügt, die nicht auf diesem iPad sind. Vorhandene Notizbücher bleiben unberührt, nichts wird gelöscht. Wenn du ein Notizbuch so haben willst, wie es im Backup ist, hol dir unter „Notizbücher“ eine Kopie; du musst das Notizbuch nicht löschen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring only adds notebooks that aren't on this iPad. It doesn't touch your existing notebooks or delete anything. If you want a notebook as it is in the backup, get a copy from “Notebooks”; you don't need to delete the notebook."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar solo añade los cuadernos que no están en este iPad. No toca tus cuadernos ni borra nada. Si quieres un cuaderno tal como está en la copia, obtén una copia desde “Cuadernos”; no hace falta borrar el cuaderno."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La restauration ajoute seulement les carnets absents de cet iPad. Elle ne touche pas à tes carnets et ne supprime rien. Pour retrouver un carnet tel qu'il est dans la sauvegarde, prends-en une copie depuis « Carnets » ; inutile de supprimer le carnet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ripristino aggiunge solo i quaderni che non sono su questo iPad. Non tocca i tuoi quaderni e non elimina nulla. Se vuoi un quaderno com'è nel backup, prendine una copia da “Quaderni”; non serve eliminare il quaderno."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A restauração só adiciona cadernos que não estão neste iPad. Ela não mexe nos seus cadernos nem apaga nada. Se quiser um caderno como ele está no backup, pegue uma cópia em “Cadernos”; não é preciso apagar o caderno."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri yükleme yalnızca bu iPad'de olmayan defterleri ekler. Var olan defterlerine dokunmaz, hiçbir şeyi silmez. Bir defterin yedekteki hâlini istiyorsan “Defterler”den kopyasını al; defteri silmen gerekmez."
+          }
+        }
+      }
+    },
+    "Yedek silinemedi": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup konnte nicht gelöscht werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't delete the backup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo eliminar la copia de seguridad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de supprimer la sauvegarde"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile eliminare il backup"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível apagar o backup"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek silinemedi"
+          }
+        }
+      }
+    },
+    "Defterler": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notizbücher"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notebooks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuadernos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carnets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quaderni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadernos"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defterler"
+          }
+        }
+      }
+    },
+    "Bu yedekte defter yok.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Backup sind keine Notizbücher."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no notebooks in this backup."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay cuadernos en esta copia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette sauvegarde ne contient aucun carnet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In questo backup non ci sono quaderni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há cadernos neste backup."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu yedekte defter yok."
+          }
+        }
+      }
+    },
+    "Yedek okunuyor…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup wird gelesen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the backup…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo la copia…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture de la sauvegarde…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettura del backup…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lendo o backup…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek okunuyor…"
+          }
+        }
+      }
+    },
+    "“Kopya al” defteri yedekteki hâliyle yeni bir defter olarak ekler. Bu iPad'deki defterine ve yedeğe dokunmaz.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Kopie holen“ fügt das Notizbuch so, wie es im Backup ist, als neues Notizbuch hinzu. Das Notizbuch auf diesem iPad und das Backup bleiben unberührt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Get copy” adds the notebook as it is in the backup as a new notebook. It doesn't touch the notebook on this iPad or the backup."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Obtener copia” añade el cuaderno tal como está en la copia como un cuaderno nuevo. No toca el cuaderno de este iPad ni la copia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Prendre une copie » ajoute le carnet tel qu'il est dans la sauvegarde comme nouveau carnet. Le carnet de cet iPad et la sauvegarde restent intacts."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Prendi copia” aggiunge il quaderno com'è nel backup come nuovo quaderno. Non tocca il quaderno su questo iPad né il backup."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Pegar cópia” adiciona o caderno como ele está no backup como um caderno novo. Não mexe no caderno deste iPad nem no backup."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Kopya al” defteri yedekteki hâliyle yeni bir defter olarak ekler. Bu iPad'deki defterine ve yedeğe dokunmaz."
+          }
+        }
+      }
+    },
+    "Kopya al": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopie holen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get copy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtener copia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre une copie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendi copia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar cópia"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopya al"
+          }
+        }
+      }
+    },
+    "Kopya eklendi": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopie hinzugefügt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy added"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia añadida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie ajoutée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia aggiunta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cópia adicionada"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopya eklendi"
+          }
+        }
+      }
+    },
+    "“%@” kütüphanene eklendi.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ wurde deiner Bibliothek hinzugefügt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” was added to your library."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” se añadió a tu biblioteca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » a été ajouté à ta bibliothèque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” è stato aggiunto alla tua libreria."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” foi adicionado à sua biblioteca."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” kütüphanene eklendi."
+          }
+        }
+      }
+    },
+    "Kopya alınamadı": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopie konnte nicht geholt werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't get the copy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo obtener la copia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de prendre la copie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile prendere la copia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível pegar a cópia"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopya alınamadı"
+          }
+        }
+      }
+    },
+    "“%@” kalıcı olarak silinsin mi?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ endgültig löschen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%@” permanently?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar “%@” de forma permanente?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer définitivement « %@ » ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare “%@” in modo definitivo?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar “%@” definitivamente?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” kalıcı olarak silinsin mi?"
+          }
+        }
+      }
+    },
+    "Defter bu iPad'den ve otomatik yedekten silinir. Bu geri alınamaz.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Notizbuch wird von diesem iPad und aus dem automatischen Backup gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The notebook is deleted from this iPad and from the automatic backup. This can't be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cuaderno se elimina de este iPad y de la copia automática. No se puede deshacer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le carnet est supprimé de cet iPad et de la sauvegarde automatique. Cette action est irréversible."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il quaderno viene eliminato da questo iPad e dal backup automatico. Non si può annullare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O caderno é apagado deste iPad e do backup automático. Isso não pode ser desfeito."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defter bu iPad'den ve otomatik yedekten silinir. Bu geri alınamaz."
+          }
+        }
+      }
+    },
+    "Defter bu iPad'den silinir. Bu geri alınamaz.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Notizbuch wird von diesem iPad gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The notebook is deleted from this iPad. This can't be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cuaderno se elimina de este iPad. No se puede deshacer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le carnet est supprimé de cet iPad. Cette action est irréversible."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il quaderno viene eliminato da questo iPad. Non si può annullare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O caderno é apagado deste iPad. Isso não pode ser desfeito."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defter bu iPad'den silinir. Bu geri alınamaz."
+          }
+        }
+      }
+    },
+    "Yedek klasöründe yedek bulundu": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup im Backup-Ordner gefunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup found in your backup folder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se encontró una copia en tu carpeta de copias"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde trouvée dans ton dossier de sauvegarde"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup trovato nella cartella dei backup"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup encontrado na sua pasta de backup"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek klasöründe yedek bulundu"
+          }
+        }
+      }
+    },
+    "Yedek eksik kaydedildi": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup unvollständig gesichert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup saved with gaps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia guardada incompleta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde enregistrée incomplète"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup salvato incompleto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup salvo incompleto"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek eksik kaydedildi"
+          }
+        }
+      }
+    },
+    "Şu defterlerin bazı dosyaları okunamadı ve yedekte yok: %@. Diğer defterlerin tamamı yedekte.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Dateien dieser Notizbücher konnten nicht gelesen werden und fehlen im Backup: %@. Alle anderen Notizbücher sind vollständig gesichert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some files of these notebooks couldn't be read and aren't in the backup: %@. All your other notebooks are fully backed up."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos archivos de estos cuadernos no se pudieron leer y no están en la copia: %@. Todos tus otros cuadernos están completos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains fichiers de ces carnets n'ont pas pu être lus et manquent dans la sauvegarde : %@. Tous tes autres carnets sont entièrement sauvegardés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni file di questi quaderni non si sono potuti leggere e mancano nel backup: %@. Tutti gli altri quaderni sono salvati per intero."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguns arquivos destes cadernos não puderam ser lidos e não estão no backup: %@. Todos os seus outros cadernos estão completos."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu defterlerin bazı dosyaları okunamadı ve yedekte yok: %@. Diğer defterlerin tamamı yedekte."
+          }
+        }
+      }
+    },
+    "Geri yükleme eksik kaldı": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederherstellung unvollständig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore incomplete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauración incompleta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauration incomplète"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristino incompleto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauração incompleta"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri yükleme eksik kaldı"
+          }
+        }
+      }
+    },
+    "Yedek hazırlanıyor…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup wird vorbereitet …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing backup…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando la copia…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparation de la sauvegarde…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparazione del backup…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando o backup…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek hazırlanıyor…"
+          }
+        }
+      }
+    },
+    "Değişiklikler kaydedilemiyor": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen können nicht gesichert werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes can't be saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pueden guardar los cambios"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'enregistrer les modifications"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare le modifiche"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível salvar as alterações"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklikler kaydedilemiyor"
+          }
+        }
+      }
+    },
+    "Ayrıntıları gösterir": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt Details"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra los detalles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche les détails"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra i dettagli"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra os detalhes"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayrıntıları gösterir"
+          }
+        }
+      }
+    },
+    "iPad'de yer kalmadığı için kaydedilemedi. Biraz yer açıp tekrar dene; defter değiştirilmedi.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konnte nicht gesichert werden, weil das iPad voll ist. Schaff etwas Platz und versuch es noch einmal; das Notizbuch wurde nicht verändert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save because your iPad is out of space. Free up some space and try again; the notebook wasn't changed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar porque el iPad no tiene espacio. Libera algo de espacio y vuelve a intentarlo; el cuaderno no cambió."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement impossible : l'iPad n'a plus de place. Libère de l'espace et réessaie ; le carnet n'a pas été modifié."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare perché l'iPad è pieno. Libera un po' di spazio e riprova; il quaderno non è stato modificato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar porque o iPad está sem espaço. Libere um pouco de espaço e tente de novo; o caderno não foi alterado."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPad'de yer kalmadığı için kaydedilemedi. Biraz yer açıp tekrar dene; defter değiştirilmedi."
+          }
+        }
+      }
+    },
+    "%lld defter geri yüklenemedi: dosyaları yazılamadı. iPad'de yer olduğundan emin olup yeniden dene.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Notizbuch konnte nicht wiederhergestellt werden: Seine Dateien ließen sich nicht schreiben. Sorg für freien Speicher auf dem iPad und versuch es noch einmal."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Notizbücher konnten nicht wiederhergestellt werden: Ihre Dateien ließen sich nicht schreiben. Sorg für freien Speicher auf dem iPad und versuch es noch einmal."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld notebook couldn't be restored: its files couldn't be written. Make sure your iPad has free space and try again."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld notebooks couldn't be restored: their files couldn't be written. Make sure your iPad has free space and try again."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No se pudo restaurar %lld cuaderno: sus archivos no se pudieron escribir. Asegúrate de que el iPad tenga espacio y vuelve a intentarlo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No se pudieron restaurar %lld cuadernos: sus archivos no se pudieron escribir. Asegúrate de que el iPad tenga espacio y vuelve a intentarlo."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld carnet n'a pas pu être restauré : ses fichiers n'ont pas pu être écrits. Vérifie qu'il reste de la place sur l'iPad et réessaie."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld carnets n'ont pas pu être restaurés : leurs fichiers n'ont pas pu être écrits. Vérifie qu'il reste de la place sur l'iPad et réessaie."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Non è stato possibile ripristinare %lld quaderno: i suoi file non si sono potuti scrivere. Assicurati che l'iPad abbia spazio libero e riprova."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Non è stato possibile ripristinare %lld quaderni: i loro file non si sono potuti scrivere. Assicurati che l'iPad abbia spazio libero e riprova."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Não foi possível restaurar %lld caderno: os arquivos não puderam ser gravados. Verifique se o iPad tem espaço livre e tente de novo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Não foi possível restaurar %lld cadernos: os arquivos não puderam ser gravados. Verifique se o iPad tem espaço livre e tente de novo."
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld defter geri yüklenemedi: dosyaları yazılamadı. iPad'de yer olduğundan emin olup yeniden dene."
+          }
+        }
+      }
+    },
+    "%lld defterin PDF'i yedekte yoktu: el yazıları geri geldi, PDF sayfaları boş görünür.": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Das PDF von %lld Notizbuch war nicht im Backup: Die Handschrift ist wieder da, die PDF-Seiten erscheinen aber leer."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Die PDFs von %lld Notizbüchern waren nicht im Backup: Die Handschrift ist wieder da, die PDF-Seiten erscheinen aber leer."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The PDF of %lld notebook wasn't in the backup: its handwriting is back, but the PDF pages appear blank."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The PDFs of %lld notebooks weren't in the backup: their handwriting is back, but the PDF pages appear blank."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "El PDF de %lld cuaderno no estaba en la copia: su escritura volvió, pero las páginas del PDF aparecen en blanco."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Los PDF de %lld cuadernos no estaban en la copia: su escritura volvió, pero las páginas del PDF aparecen en blanco."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Le PDF de %lld carnet n'était pas dans la sauvegarde : l'écriture est revenue, mais les pages du PDF apparaissent vides."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Les PDF de %lld carnets n'étaient pas dans la sauvegarde : l'écriture est revenue, mais les pages du PDF apparaissent vides."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Il PDF di %lld quaderno non era nel backup: la scrittura è tornata, ma le pagine del PDF appaiono vuote."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "I PDF di %lld quaderni non erano nel backup: la scrittura è tornata, ma le pagine del PDF appaiono vuote."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "O PDF de %lld caderno não estava no backup: a escrita voltou, mas as páginas do PDF aparecem em branco."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Os PDFs de %lld cadernos não estavam no backup: a escrita voltou, mas as páginas do PDF aparecem em branco."
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld defterin PDF'i yedekte yoktu: el yazıları geri geldi, PDF sayfaları boş görünür."
+          }
+        }
+      }
+    },
+    "Defter bu iPad'den, iCloud'dan ve eşitlenen diğer iPad'lerinden silinir. Bu geri alınamaz.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Notizbuch wird von diesem iPad, aus iCloud und von deinen anderen synchronisierten iPads gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The notebook is deleted from this iPad, from iCloud and from your other synced iPads. This can't be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cuaderno se elimina de este iPad, de iCloud y de tus otros iPad sincronizados. No se puede deshacer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le carnet est supprimé de cet iPad, d'iCloud et de tes autres iPad synchronisés. Cette action est irréversible."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il quaderno viene eliminato da questo iPad, da iCloud e dagli altri iPad sincronizzati. Non si può annullare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O caderno é apagado deste iPad, do iCloud e dos seus outros iPads sincronizados. Isso não pode ser desfeito."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defter bu iPad'den, iCloud'dan ve eşitlenen diğer iPad'lerinden silinir. Bu geri alınamaz."
+          }
+        }
+      }
+    },
+    "Kilitli defterin kopyasını almak için": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um eine Kopie des gesperrten Notizbuchs zu holen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To get a copy of the locked notebook"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para obtener una copia del cuaderno bloqueado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour prendre une copie du carnet verrouillé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per prendere una copia del quaderno bloccato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para pegar uma cópia do caderno bloqueado"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitli defterin kopyasını almak için"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

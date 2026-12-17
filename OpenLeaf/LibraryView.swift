@@ -26,6 +26,8 @@ struct LibraryView: View {
     @State private var folderPrompt: FolderPrompt?
     @State private var folderName = ""
     @State private var deletingFolder: Folder?
+    /// Çöpte kalıcı olarak silinmesi onay bekleyen defter
+    @State private var deletingForever: Notebook?
     /// Adı değiştirilen defter
     @State private var renamingNotebook: Notebook?
     @State private var notebookName = ""
@@ -68,6 +70,10 @@ struct LibraryView: View {
     @State private var incomingTask: Task<Void, Never>?
     /// Yedekleme: dışa aktarılacak dosya, geri yükleme seçici ve sonuç mesajı
     @State private var backupDoc: BackupDocument?
+    /// Elle yedeğin hazırlanması ya da geri yüklenmesi sürerken görünen yazı
+    @State private var backupWork: String?
+    /// Elle yedekte dosyası eksik kalan defterler
+    @State private var backupIncomplete: [String] = []
     @State private var showBackupExport = false
     @State private var showRestore = false
     @State private var backupMessage: (title: String, text: String)?
@@ -121,6 +127,20 @@ struct LibraryView: View {
             }
         }
         .animation(Y.springSoft, value: openDoc)
+        .overlay {
+            if let backupWork {
+                VStack(spacing: 12) {
+                    ProgressView().controlSize(.large)
+                    Text(backupWork).font(.subheadline)
+                }
+                .padding(24)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.black.opacity(0.12))
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
         // Kilit ekranları ayrı pencerelerde, açık sayfaların (paylaşım, ayarlar) da üstünde durur. Sıra: kilitli defter,
         // uygulama kilidi, en üstte PIN.
         // Kilitli defter açıkken uygulama arka plana geçtiyse dönüşte yeniden doğrulama ister
@@ -228,6 +248,20 @@ struct LibraryView: View {
         } message: {
             Text("İçindeki defterler silinmez, Belgeler'de kalır.")
         }
+        .confirmationDialog("“\(deletingForever?.title ?? "")” kalıcı olarak silinsin mi?",
+                            isPresented: Binding(get: { deletingForever != nil }, set: { if !$0 { deletingForever = nil } }),
+                            titleVisibility: .visible, presenting: deletingForever) { nb in
+            Button("Kalıcı olarak sil", role: .destructive) {
+                whenUnlocked(nb, reason: String(localized: "Defteri kalıcı olarak silmek için")) { library.deleteForever(nb.id) }
+            }
+            Button("Vazgeç", role: .cancel) {}
+        } message: { _ in
+            Text(sync.isOn
+                 ? String(localized: "Defter bu iPad'den, iCloud'dan ve eşitlenen diğer iPad'lerinden silinir. Bu geri alınamaz.")
+                 : backup.enabled
+                 ? String(localized: "Defter bu iPad'den ve otomatik yedekten silinir. Bu geri alınamaz.")
+                 : String(localized: "Defter bu iPad'den silinir. Bu geri alınamaz."))
+        }
         .sheet(isPresented: $showOnboarding, onDismiss: {
             onboardingSeen = true
             if guideAfterOnboarding {
@@ -275,7 +309,7 @@ struct LibraryView: View {
         } message: {
             Text("Açarsan defterlerin kendi iCloud hesabına kendiliğinden yedeklenir; iPad'in bozulsa bile notların kaybolmaz. Notların yalnızca senin iCloud'unda durur, biz göremeyiz. İstediğin zaman kapatabilir ya da başka bir yedek yeri seçebilirsin.")
         }
-        .alert("iCloud'da yedek bulundu", isPresented: Binding(get: { restoreOffer != nil }, set: { if !$0 { restoreOffer = nil } }),
+        .alert(backup.destination == .icloud ? String(localized: "iCloud'da yedek bulundu") : String(localized: "Yedek klasöründe yedek bulundu"), isPresented: Binding(get: { restoreOffer != nil }, set: { if !$0 { restoreOffer = nil } }),
                presenting: restoreOffer) { item in
             Button("Geri yükle") {
                 restoreOnOpen = item
@@ -476,22 +510,33 @@ struct LibraryView: View {
             .fileExporter(isPresented: $showBackupExport, document: backupDoc, contentType: .data,
                           defaultFilename: BackupDocument.defaultName()) { result in
                 switch result {
+                case .success where !backupIncomplete.isEmpty:
+                    backupMessage = (String(localized: "Yedek eksik kaydedildi"),
+                                     String(localized: "Şu defterlerin bazı dosyaları okunamadı ve yedekte yok: \(backupIncomplete.formatted(.list(type: .and))). Diğer defterlerin tamamı yedekte."))
                 case .success:
                     backupMessage = (String(localized: "Yedek kaydedildi"), String(localized: "Tüm defterlerin tek dosyada. Uygulamayı silsen bile bu dosyadan geri yükleyebilirsin."))
                 case .failure(let error):
                     backupMessage = (String(localized: "Yedek kaydedilemedi"), error.localizedDescription)
                 }
                 backupDoc = nil
+                backupIncomplete = []
             }
             .fileImporter(isPresented: $showRestore, allowedContentTypes: [.data, .item]) { result in
-                guard case .success(let url) = result else { return }
-                do {
-                    let r = try library.restoreBackup(from: url)
-                    backupMessage = (String(localized: "Geri yükleme tamam"),
-                                     r.added == 0 ? String(localized: "Yedekteki defterlerin hepsi zaten bu iPad'de var.")
-                                     : String(localized: "\(r.added) defter geri yüklendi.") + (r.skipped > 0 ? " " + String(localized: "\(r.skipped) defter zaten vardı, dokunulmadı.") : ""))
-                } catch {
-                    backupMessage = (String(localized: "Geri yüklenemedi"), error.localizedDescription)
+                guard case .success(let url) = result, backupWork == nil else { return }
+                backupWork = String(localized: "Geri yükleniyor…")
+                Task {
+                    defer { backupWork = nil }
+                    do {
+                        let r = try await library.restoreBackup(from: url)
+                        var text = r.added == 0 && r.failed == 0 ? String(localized: "Yedekteki defterlerin hepsi zaten bu iPad'de var.")
+                                 : String(localized: "\(r.added) defter geri yüklendi.")
+                        if r.skipped > 0, r.added + r.failed > 0 { text += " " + String(localized: "\(r.skipped) defter zaten vardı, dokunulmadı.") }
+                        if r.missingPDF > 0 { text += " " + String(localized: "\(r.missingPDF) defterin PDF'i yedekte yoktu: el yazıları geri geldi, PDF sayfaları boş görünür.") }
+                        if r.failed > 0 { text += " " + String(localized: "\(r.failed) defter geri yüklenemedi: dosyaları yazılamadı. iPad'de yer olduğundan emin olup yeniden dene.") }
+                        backupMessage = (r.failed + r.missingPDF > 0 ? String(localized: "Geri yükleme eksik kaldı") : String(localized: "Geri yükleme tamam"), text)
+                    } catch {
+                        backupMessage = (String(localized: "Geri yüklenemedi"), error.localizedDescription)
+                    }
                 }
             }
             .sheet(isPresented: $showPrivacy) { PrivacySheet() }
@@ -560,11 +605,18 @@ struct LibraryView: View {
     }
 
     private func makeBackupFile() {
-        do {
-            backupDoc = BackupDocument(data: try library.makeBackup())
-            showBackupExport = true
-        } catch {
-            backupMessage = (String(localized: "Yedek oluşturulamadı"), error.localizedDescription)
+        guard backupWork == nil else { return }
+        backupWork = String(localized: "Yedek hazırlanıyor…")
+        Task {
+            defer { backupWork = nil }
+            do {
+                let made = try await library.makeBackup()
+                backupIncomplete = made.incomplete
+                backupDoc = BackupDocument(data: made.data)
+                showBackupExport = true
+            } catch {
+                backupMessage = (String(localized: "Yedek oluşturulamadı"), error.localizedDescription)
+            }
         }
     }
 
@@ -716,7 +768,7 @@ struct LibraryView: View {
         if nb.trashed {
             Button("Geri yükle", systemImage: "arrow.uturn.backward") { afterMenu { library.update(nb.id) { $0.trashed = false } } }
             Button("Kalıcı olarak sil", systemImage: "trash", role: .destructive) {
-                afterMenu { whenUnlocked(nb, reason: String(localized: "Defteri kalıcı olarak silmek için")) { library.deleteForever(nb.id) } }
+                afterMenu { deletingForever = nb }
             }
         } else {
             Button(nb.favorite ? String(localized: "Favorilerden çıkar") : String(localized: "Favorilere ekle"), systemImage: nb.favorite ? "star.slash" : "star") {

@@ -39,49 +39,124 @@ extension Library {
         var errorDescription: String? { String(localized: "Bu dosya bir OpenLeaf yedeği değil ya da bozuk.") }
     }
 
-    /// Bekleyen kayıtları yazıp tüm kütüphaneyi tek bir veriye paketler
-    func makeBackup() throws -> Data {
-        flush()
-        let fm = FileManager.default
-        var files: [String: Data] = [:]
-        for nb in notebooks {
-            let dir = store.dir(nb.id)
-            guard let names = try? fm.contentsOfDirectory(atPath: dir.path) else { continue }
-            for name in names where !BackupEngine.skipped.contains(name) {
-                if let data = try? Data(contentsOf: dir.appendingPathComponent(name)) {
-                    files["\(nb.id.uuidString)/\(name)"] = data
-                }
-            }
-        }
-        let backup = LibraryBackup(notebooks: notebooks, folders: folders, files: files)
-        let enc = PropertyListEncoder()
-        enc.outputFormat = .binary
-        return try enc.encode(backup)
+    /// Elle alınan yedeğin sonucu
+    struct ManualBackup {
+        var data: Data
+        /// Dosyalarından en az biri okunamadığı için yedekte eksik kalan defterlerin adları
+        var incomplete: [String]
     }
 
-    /// Yedekteki, bu iPad'de olmayan defterleri ekler. Aynı defter zaten varsa dokunulmaz.
-    func restoreBackup(from url: URL) throws -> (added: Int, skipped: Int) {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url),
-              let backup = try? PropertyListDecoder().decode(LibraryBackup.self, from: data) else {
-            throw BackupError.unreadable
-        }
+    struct ManualRestore {
+        var added = 0
+        var skipped = 0
+        /// Dosyaları yazılamadığı için eklenmeyen defterler
+        var failed = 0
+        /// Eklenen ama PDF'i yedekte olmayan defterler (el yazıları geldi, PDF sayfaları boş görünür)
+        var missingPDF = 0
+    }
+
+    /// Bekleyen kayıtları yazıp tüm kütüphaneyi tek bir veriye paketler. Dosyalar arka planda okunur (büyük
+    /// kütüphanede arayüz donmasın); okunamayan dosya sessizce atlanmaz, o defter `incomplete` listesine girer.
+    func makeBackup() async throws -> ManualBackup {
+        flush()
+        let list = notebooks
+        let folders = folders
+        let dirs = list.map { store.dir($0.id) }
+        return try await Task.detached(priority: .userInitiated) {
+            let fm = FileManager.default
+            var files: [String: Data] = [:]
+            var incomplete: [String] = []
+            for (nb, dir) in zip(list, dirs) {
+                let items: [URL]
+                do {
+                    items = try fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey])
+                } catch {
+                    // Klasörü hiç olmayan defter (hiç yazılmamış boş defter) eksik sayılmaz
+                    if fm.fileExists(atPath: dir.path) { incomplete.append(nb.title) }
+                    continue
+                }
+                var missing = false
+                for url in items {
+                    let name = url.lastPathComponent
+                    if name.hasPrefix(".") || BackupEngine.skipped.contains(name) { continue }
+                    if (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true { continue }
+                    do { files["\(nb.id.uuidString)/\(name)"] = try Data(contentsOf: url) } catch { missing = true }
+                }
+                if let pdf = nb.pdfFile, files["\(nb.id.uuidString)/\(pdf)"] == nil { missing = true }
+                if missing { incomplete.append(nb.title) }
+            }
+            let backup = LibraryBackup(notebooks: list, folders: folders, files: files)
+            let enc = PropertyListEncoder()
+            enc.outputFormat = .binary
+            return ManualBackup(data: try enc.encode(backup), incomplete: incomplete)
+        }.value
+    }
+
+    /// Yedekteki, bu iPad'de olmayan defterleri ekler. Aynı defter zaten varsa dokunulmaz. Dosyalar arka planda
+    /// önce gizli bir ara klasöre yazılır; defter ancak hepsi yazılabildiyse ve o arada (ör. eşitlemeyle) bu iPad'e
+    /// gelmediyse yerine taşınıp eklenir. Yazılamayan defter yarım eklenmez, `failed` sayılır.
+    func restoreBackup(from url: URL) async throws -> ManualRestore {
+        let decoded = await Task.detached(priority: .userInitiated) { () -> LibraryBackup? in
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            guard let data = try? Data(contentsOf: url) else { return nil }
+            return try? PropertyListDecoder().decode(LibraryBackup.self, from: data)
+        }.value
+        guard let backup = decoded else { throw BackupError.unreadable }
         let existing = Set(notebooks.map(\.id))
         let fresh = backup.notebooks.filter { !existing.contains($0.id) }
+        let parent = store.notebooksDir
+        let staged = await Task.detached(priority: .userInitiated) { () -> [UUID: URL] in
+            let fm = FileManager.default
+            var ok: [UUID: URL] = [:]
+            for nb in fresh {
+                let temp = parent.appendingPathComponent(".\(UUID().uuidString).gelen", isDirectory: true)
+                let prefix = nb.id.uuidString + "/"
+                do {
+                    try fm.createDirectory(at: temp, withIntermediateDirectories: true)
+                    for (path, content) in backup.files where path.hasPrefix(prefix) {
+                        let name = String(path.dropFirst(prefix.count))
+                        // Yalnızca düz dosya adlarına izin ver (klasör dışına yazılmasın)
+                        guard !name.isEmpty, !name.contains("/"), !name.contains("..") else { continue }
+                        try content.write(to: temp.appendingPathComponent(name), options: .atomic)
+                    }
+                    ok[nb.id] = temp
+                } catch {
+                    try? fm.removeItem(at: temp)
+                }
+            }
+            return ok
+        }.value
+
+        // Yerine taşıma ana iş parçacığında: bu arada bu iPad'e gelen deftere dokunulmaz
+        let fm = FileManager.default
+        let now = Set(notebooks.map(\.id))
+        var placed: [Notebook] = []
+        var arrived = 0
         for nb in fresh {
-            store.createDir(nb.id)
-            let prefix = nb.id.uuidString + "/"
-            for (path, content) in backup.files where path.hasPrefix(prefix) {
-                let name = String(path.dropFirst(prefix.count))
-                // Yalnızca düz dosya adlarına izin ver (klasör dışına yazılmasın)
-                guard !name.isEmpty, !name.contains("/"), !name.contains("..") else { continue }
-                store.writeFile(content, to: store.dir(nb.id).appendingPathComponent(name))
+            guard let temp = staged[nb.id] else { continue }
+            defer { try? fm.removeItem(at: temp) }
+            if now.contains(nb.id) { arrived += 1; continue }
+            let dir = store.dir(nb.id)
+            do {
+                if fm.fileExists(atPath: dir.path) {
+                    // Kütüphanede olmayan eski bir klasör: eksik dosyaları tamamla, var olanların üstüne yazma
+                    for name in try fm.contentsOfDirectory(atPath: temp.path)
+                    where !fm.fileExists(atPath: dir.appendingPathComponent(name).path) {
+                        try fm.moveItem(at: temp.appendingPathComponent(name), to: dir.appendingPathComponent(name))
+                    }
+                } else {
+                    try fm.moveItem(at: temp, to: dir)
+                }
+                placed.append(nb)
+            } catch {
+                continue
             }
         }
-        flush()
-        let added = addMissing(fresh, folders: backup.folders ?? [])
-        return (added, backup.notebooks.count - fresh.count)
+        let added = addMissing(placed, folders: backup.folders ?? [])
+        let missingPDF = placed.filter { nb in nb.pdfFile.map { backup.files[nb.id.uuidString + "/" + $0] == nil } ?? false }.count
+        return ManualRestore(added: added, skipped: backup.notebooks.count - fresh.count + arrived,
+                             failed: fresh.count - placed.count - arrived, missingPDF: missingPDF)
     }
 
     /// Bu iPad'de olmayan defterleri ve klasörleri kütüphaneye ekler; var olanlara dokunmaz.
