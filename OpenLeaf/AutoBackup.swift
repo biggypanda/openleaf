@@ -53,12 +53,13 @@ final class AutoBackup {
         case failed(String)
     }
 
-    struct Found: Identifiable, Equatable {
+    struct Found: Identifiable, Hashable {
         /// Yedeğin klasör adı (kök klasörün içinde)
         var folder: String
         var info: BackupEngine.DeviceInfo
         var isThisDevice: Bool
         var id: String { folder }
+        func hash(into hasher: inout Hasher) { hasher.combine(folder) }
         /// "12 defter · 13 Kas 2026 14:32"
         var summary: String {
             String(localized: "\(info.notebookCount) defter") + " · " + info.date.formatted(date: .abbreviated, time: .shortened)
@@ -72,9 +73,10 @@ final class AutoBackup {
     }
 
     enum BackupError: LocalizedError {
-        case unreadable, unavailable
+        case unreadable, unavailable, busy
         var errorDescription: String? {
             switch self {
+            case .busy: String(localized: "Başka bir geri yükleme sürüyor. Bitince yeniden dene.")
             case .unreadable: String(localized: "Yedek okunamadı. İnternet bağlantını kontrol edip yeniden dene.")
             case .unavailable: String(localized: "Yedek yerine ulaşılamıyor.")
             }
@@ -428,7 +430,12 @@ final class AutoBackup {
         let cancel = CancelFlag()
         var task = UIBackgroundTaskIdentifier.invalid
         if inBackground {
-            task = UIApplication.shared.beginBackgroundTask(withName: "OpenLeaf yedek") { cancel.set() }
+            // Süre dolunca hemen bırak: görev açık kalırsa iOS uygulamayı kapatır. Yarıda kalan yedek sonra sürer.
+            task = UIApplication.shared.beginBackgroundTask(withName: "OpenLeaf yedek") {
+                cancel.set()
+                if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
+                task = .invalid
+            }
         }
 
         Task {
@@ -505,13 +512,14 @@ final class AutoBackup {
         for (i, nb) in missing.enumerated() {
             let id = nb.id
             let dir = store.dir(id)
+            let required = nb.requiredFiles
             let ok = await background { () -> Bool in
                 guard let root = Self.open(target) else { return false }
                 defer { root.close() }
                 let existed = FileManager.default.fileExists(atPath: dir.path)
                 do {
                     try BackupEngine.restoreNotebook(id, from: root.url.appendingPathComponent(folder, isDirectory: true),
-                                                     to: dir, coordinated: root.coordinated)
+                                                     to: dir, coordinated: root.coordinated, required: required)
                     return true
                 } catch {
                     // Yarım kalan defter eklenmez; klasörü biz açtıysak geri al
@@ -532,18 +540,94 @@ final class AutoBackup {
     }
 
     /// Başka bir cihazın (ya da eski bir kurulumun) yedeğini siler
-    func delete(_ backup: Found) async {
+    func delete(_ backup: Found) async throws {
         guard !backup.isThisDevice else { return }
         let target = target
         let folder = backup.folder
-        await background {
-            guard let root = Self.open(target) else { return }
+        let result = await background { () -> Result<Void, Error> in
+            guard let root = Self.open(target) else { return .failure(BackupError.unavailable) }
             defer { root.close() }
-            try? BackupEngine.deleteBackup(at: root.url.appendingPathComponent(folder, isDirectory: true),
-                                           coordinated: root.coordinated)
+            return Result {
+                try BackupEngine.deleteBackup(at: root.url.appendingPathComponent(folder, isDirectory: true),
+                                              coordinated: root.coordinated)
+            }
         }
-        found.removeAll { $0.id == backup.id }
+        if case .success = result { found.removeAll { $0.id == backup.id } }
         refresh()
+        try result.get()
+    }
+
+    /// Yedekteki defterlerin listesi (tek tek kopya almak için)
+    func notebooks(in backup: Found) async throws -> [Notebook] {
+        let target = target
+        let folder = backup.folder
+        let raw = await background { () -> Data? in
+            guard let root = Self.open(target) else { return nil }
+            defer { root.close() }
+            return try? BackupEngine.readIndex(at: root.url.appendingPathComponent(folder, isDirectory: true),
+                                               coordinated: root.coordinated).index
+        }
+        guard let raw, let list = (try? JSONDecoder().decode(LossyList<Notebook>.self, from: raw))?.items else {
+            throw BackupError.unreadable
+        }
+        return list.filter { !$0.trashed }.sorted { $0.modified > $1.modified }
+    }
+
+    /// Bu iPad'de aynı kimlikli defter kilitli mi
+    func isLockedHere(_ id: UUID) -> Bool {
+        library.notebooks.contains { $0.id == id && $0.locked }
+    }
+
+    /// Yedekteki bir defteri yeni bir defter olarak ekler. Bu iPad'deki defter de yedek de olduğu gibi kalır:
+    /// yedekteki hâline dönmek için hiçbir şeyi silmek gerekmez. Eklenen defteri döner.
+    func restoreCopy(_ original: Notebook, from backup: Found) async throws -> Notebook {
+        guard restoreProgress == nil else { throw BackupError.busy }
+        restoreProgress = 0
+        defer { restoreProgress = nil }
+
+        var copy = original
+        copy.id = UUID()
+        copy.title = original.title + String(localized: " (yedekten)")
+        copy.favorite = false
+        copy.trashed = false
+        // Yedek, defter kilitlenmeden önce alınmış olabilir: bu iPad'de kilitliyse kopya da kilitli
+        copy.locked = original.locked || isLockedHere(original.id)
+        copy.created = Date()
+        copy.modified = Date()
+        // Eşitleme sayfaları kütüphane genelinde kimlikle tanır: kopyanın sayfaları yeni kimlik alır,
+        // mürekkep dosyaları da yeni adlarıyla gelir (Library.duplicate ile aynı)
+        copy.pages = original.pages.map { p in var c = p; c.id = UUID(); return c }
+        // Klasör bu iPad'de yoksa kopya klasörsüz eklenir
+        if let f = copy.folder, !library.folders.contains(where: { $0.id == f }) { copy.folder = nil }
+        var rename: [String: String] = [:]
+        for (old, new) in zip(original.pages, copy.pages) {
+            rename[old.id.uuidString + ".drawing"] = new.id.uuidString + ".drawing"
+        }
+
+        let target = target
+        let folder = backup.folder
+        let dir = library.store.dir(copy.id)
+        let required = original.requiredFiles
+        let id = original.id
+        let ok = await background { () -> Bool in
+            guard let root = Self.open(target) else { return false }
+            defer { root.close() }
+            do {
+                let copied = try BackupEngine.restoreNotebook(id, from: root.url.appendingPathComponent(folder, isDirectory: true),
+                                                              to: dir, coordinated: root.coordinated,
+                                                              required: required, rename: rename)
+                // Yedekte bu defterin hiçbir dosyası yoksa (yarım kalmış ya da henüz inmemiş yedek) boş kopya ekleme
+                guard copied > 0 else { throw BackupError.unreadable }
+                return true
+            } catch {
+                try? FileManager.default.removeItem(at: dir)
+                return false
+            }
+        }
+        restoreProgress = 1
+        guard ok else { throw BackupError.unreadable }
+        library.addMissing([copy], folders: [])
+        return copy
     }
 }
 

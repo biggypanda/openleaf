@@ -12,6 +12,8 @@ struct AutoBackupSheet: View {
     @State private var showFolderPicker = false
     @State private var message: (title: String, text: String)?
     @State private var toDelete: AutoBackup.Found?
+    /// Defterleri tek tek gösterilen yedek
+    @State private var browsing: AutoBackup.Found?
 
     var body: some View {
         NavigationStack {
@@ -84,13 +86,14 @@ struct AutoBackupSheet: View {
                 } header: {
                     Text("Bulunan yedekler")
                 } footer: {
-                    Text("Geri yükleme yalnızca bu iPad'de olmayan defterleri ekler. Var olan defterlerine dokunmaz, hiçbir şeyi silmez.")
+                    Text("Geri yükleme yalnızca bu iPad'de olmayan defterleri ekler. Var olan defterlerine dokunmaz, hiçbir şeyi silmez. Bir defterin yedekteki hâlini istiyorsan “Defterler”den kopyasını al; defteri silmen gerekmez.")
                 }
             }
             .scrollContentBackground(.hidden)
             .background(Y.surface2)
             .navigationTitle("Otomatik yedek")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(item: $browsing) { item in BackupNotebooksView(backup: item) }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Bitti") { dismiss() }.disabled(backup.restoreProgress != nil)
@@ -114,7 +117,13 @@ struct AutoBackupSheet: View {
                             titleVisibility: .visible, presenting: toDelete) { item in
             // Başka cihazın yedeği kilitli defterlerin tek kopyası olabilir: kilitli defter varsa silmek kilidi açmayı ister
             Button("Yedeği sil", role: .destructive) {
-                whenLocksAllow(String(localized: "Yedeği silmek için")) { Task { await backup.delete(item) } }
+                whenLocksAllow(String(localized: "Yedeği silmek için")) {
+                    Task {
+                        do { try await backup.delete(item) } catch {
+                            message = (String(localized: "Yedek silinemedi"), error.localizedDescription)
+                        }
+                    }
+                }
             }
             Button("Vazgeç", role: .cancel) {}
         } message: { _ in
@@ -203,6 +212,9 @@ struct AutoBackupSheet: View {
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Yedeği sil")
             }
+            Button("Defterler") { browsing = item }
+                .buttonStyle(.bordered)
+                .font(.subheadline)
             Button("Geri yükle") { restore(item) }
                 .buttonStyle(.bordered)
                 .font(.subheadline)
@@ -221,6 +233,96 @@ struct AutoBackupSheet: View {
                 message = (String(localized: "Geri yükleme tamam"), text)
             } catch {
                 message = (String(localized: "Geri yüklenemedi"), error.localizedDescription)
+            }
+        }
+    }
+}
+
+/// Bir yedekteki defterler: her biri yeni bir defter olarak (kopya) geri alınabilir. Bu iPad'deki defter de yedek de
+/// olduğu gibi kalır; bozulan bir defterin yedekteki hâline dönmek için hiçbir şeyi silmek gerekmez.
+struct BackupNotebooksView: View {
+    var backup: AutoBackup.Found
+
+    @Environment(AutoBackup.self) private var autoBackup
+    @Environment(Library.self) private var library
+    @State private var list: [Notebook]?
+    @State private var failed: String?
+    @State private var message: (title: String, text: String)?
+    @State private var working: UUID?
+
+    var body: some View {
+        Form {
+            Section {
+                if let failed {
+                    Text(failed).font(.subheadline).foregroundStyle(Y.danger)
+                } else if let list {
+                    if list.isEmpty {
+                        Text("Bu yedekte defter yok.").font(.subheadline).foregroundStyle(Y.ink3)
+                    }
+                    ForEach(list) { nb in row(nb) }
+                } else {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text("Yedek okunuyor…").font(.subheadline).foregroundStyle(Y.ink3)
+                    }
+                }
+            } footer: {
+                Text("“Kopya al” defteri yedekteki hâliyle yeni bir defter olarak ekler. Bu iPad'deki defterine ve yedeğe dokunmaz.")
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Y.surface2)
+        .navigationTitle(Text(verbatim: backup.info.name))
+        .navigationBarTitleDisplayMode(.inline)
+        .alert(message?.title ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text(message?.text ?? "")
+        }
+        .task {
+            do { list = try await autoBackup.notebooks(in: backup) } catch { failed = error.localizedDescription }
+        }
+    }
+
+    private func row(_ nb: Notebook) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: nb.locked ? "lock" : "book.closed").font(.system(size: 16)).foregroundStyle(Y.ink3).frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: nb.title).foregroundStyle(Y.ink).lineLimit(2)
+                Text(String(localized: "\(nb.pages.count) sayfa") + " · " + nb.modified.formatted(date: .abbreviated, time: .shortened))
+                    .font(.footnote).foregroundStyle(Y.ink3)
+            }
+            Spacer(minLength: 8)
+            if working == nb.id {
+                ProgressView()
+            } else {
+                Button("Kopya al") { copy(nb) }
+                    .buttonStyle(.bordered)
+                    .font(.subheadline)
+                    .disabled(working != nil || autoBackup.restoreProgress != nil)
+            }
+        }
+    }
+
+    /// Kilitli defterin içeriği kopya yoluyla kilitsiz açılmasın: yedekte ya da bu iPad'de kilitliyse önce kilidi aç
+    private func copy(_ nb: Notebook) {
+        if nb.locked || autoBackup.isLockedHere(nb.id) {
+            NotebookLock.authenticate(String(localized: "Kilitli defterin kopyasını almak için")) { startCopy(nb) }
+        } else {
+            startCopy(nb)
+        }
+    }
+
+    private func startCopy(_ nb: Notebook) {
+        working = nb.id
+        Task {
+            defer { working = nil }
+            do {
+                let added = try await autoBackup.restoreCopy(nb, from: backup)
+                message = (String(localized: "Kopya eklendi"),
+                           String(localized: "“\(added.title)” kütüphanene eklendi."))
+            } catch {
+                message = (String(localized: "Kopya alınamadı"), error.localizedDescription)
             }
         }
     }

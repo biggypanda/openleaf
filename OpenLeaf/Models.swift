@@ -224,6 +224,15 @@ struct Notebook: Identifiable, Codable, Equatable {
 }
 
 extension Notebook {
+    /// Yedekten geri yüklerken olmazsa olmaz dosyalar. PDF yoksa defter boş sayfalarla açılırdı; böyle bir
+    /// defter "geri yüklendi" sayılmaz (ör. iCloud'dan henüz inmediyse sonra yeniden denenir). Mürekkep ve resim
+    /// dosyaları zorunlu tutulmaz: yerelde zaten kayıp olan tek bir dosya bütün defterin geri gelmesini engellemesin.
+    var requiredFiles: Set<String> {
+        pdfFile.map { [$0] } ?? []
+    }
+}
+
+extension Notebook {
     /// Eski kayıt biçimini de okur (sayfalar düz Data dizisiyken, kâğıt boyutu yokken).
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
