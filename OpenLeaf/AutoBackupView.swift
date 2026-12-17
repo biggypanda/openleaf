@@ -7,6 +7,7 @@ struct AutoBackupSheet: View {
     var restoreOnAppear: AutoBackup.Found?
 
     @Environment(AutoBackup.self) private var backup
+    @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
     @State private var showFolderPicker = false
     @State private var message: (title: String, text: String)?
@@ -16,7 +17,10 @@ struct AutoBackupSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle(isOn: Binding(get: { backup.enabled }, set: { backup.setEnabled($0) })) {
+                    Toggle(isOn: Binding(get: { backup.enabled }, set: { on in
+                        if on && backup.destination == .folder { whenFolderAllowed { backup.setEnabled(true) } }
+                        else { backup.setEnabled(on) }
+                    })) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Otomatik yedekle").font(.body.weight(.semibold))
                             statusLine
@@ -44,10 +48,12 @@ struct AutoBackupSheet: View {
                         placeRow(title: String(localized: "Klasör"),
                                  detail: backup.folderName ?? String(localized: "Google Drive, Dropbox, OneDrive, Nextcloud, USB bellek…"),
                                  icon: "folder", selected: backup.destination == .folder) {
-                            if backup.folderName == nil { showFolderPicker = true } else { backup.useSavedFolder() }
+                            whenFolderAllowed {
+                                if backup.folderName == nil { showFolderPicker = true } else { backup.useSavedFolder() }
+                            }
                         }
                         Button(backup.folderName == nil ? String(localized: "Seç…") : String(localized: "Değiştir")) {
-                            showFolderPicker = true
+                            whenFolderAllowed { showFolderPicker = true }
                         }
                         .buttonStyle(.bordered)
                         .font(.subheadline)
@@ -106,7 +112,10 @@ struct AutoBackupSheet: View {
         }
         .confirmationDialog("Bu yedek silinsin mi?", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
                             titleVisibility: .visible, presenting: toDelete) { item in
-            Button("Yedeği sil", role: .destructive) { Task { await backup.delete(item) } }
+            // Başka cihazın yedeği kilitli defterlerin tek kopyası olabilir: kilitli defter varsa silmek kilidi açmayı ister
+            Button("Yedeği sil", role: .destructive) {
+                whenLocksAllow(String(localized: "Yedeği silmek için")) { Task { await backup.delete(item) } }
+            }
             Button("Vazgeç", role: .cancel) {}
         } message: { _ in
             Text("Bu yedek kalıcı olarak silinir. Bu iPad'deki defterlerine bir şey olmaz.")
@@ -115,6 +124,18 @@ struct AutoBackupSheet: View {
             backup.refresh()
             if let item = restoreOnAppear { restore(item) }
         }
+    }
+
+    /// Klasöre yedek, kilitli defterleri de dosya olarak o klasöre yazar (Dosyalar'da, USB bellekte, başka bir
+    /// bulut uygulamasında açılabilir). Kilitli defter varsa yedeği bir klasöre yöneltmek önce kilidi açmayı ister.
+    /// iCloud yedeği uygulamanın kendi iCloud alanında durur, Dosyalar'da görünmez; ona doğrulama gerekmez.
+    private func whenFolderAllowed(_ work: @escaping @MainActor () -> Void) {
+        whenLocksAllow(String(localized: "Kilitli defterleri klasöre yedeklemek için"), work)
+    }
+
+    /// Kilitli defter varsa önce kilidi açmayı ister
+    private func whenLocksAllow(_ reason: String, _ work: @escaping @MainActor () -> Void) {
+        if library.notebooks.contains(where: \.locked) { NotebookLock.authenticate(reason, work) } else { work() }
     }
 
     // MARK: Parçalar

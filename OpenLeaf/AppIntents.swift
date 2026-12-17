@@ -18,6 +18,8 @@ struct NotebookEntity: AppEntity {
 struct NotebookQuery: EntityStringQuery {
     /// Kütüphane listesi doğrudan diskten okunur (niyet uygulama açılmadan da çalışabilir)
     private func all() -> [NotebookEntity] {
+        // Uygulama kilidi açıkken Kısayollar, Siri ve Spotlight'a hiçbir defter adı verilmez
+        guard !UserDefaults.standard.bool(forKey: AppLock.storageKey) else { return [] }
         guard let data = try? Data(contentsOf: NotebookStore().indexURL),
               let list = try? JSONDecoder().decode([Notebook].self, from: data) else { return [] }
         return list.filter { !$0.trashed && !$0.locked }
@@ -73,17 +75,19 @@ struct OpenLeafShortcuts: AppShortcutsProvider {
 // MARK: - Widget özeti
 
 enum WidgetSnapshotWriter {
-    /// Son değişen dört defteri ortak klasöre yazar ve widget'ı yeniler (yalnızca değiştiyse)
+    /// Son değişen dört defteri ortak klasöre yazar ve widget'ı yeniler (yalnızca değiştiyse).
+    /// Uygulama kilidi açıksa (`hideTitles`) hiçbir defterin adı yazılmaz; widget hepsini kilitli gösterir.
     @MainActor
-    static func write(_ library: Library) {
+    static func write(_ library: Library, hideTitles: Bool) {
         guard let url = WidgetShared.snapshotURL else { return }
         let items = library.notebooks.filter { !$0.trashed }
             .sorted { $0.modified > $1.modified }
             .prefix(4)
             .map { nb in
                 let (top, bottom) = nb.cover.colors
-                return WidgetSnapshot.Item(id: nb.id, title: nb.locked ? "" : nb.title, top: top, bottom: bottom,
-                                           locked: nb.locked, pages: nb.pages.count, modified: nb.modified)
+                let hidden = nb.locked || hideTitles
+                return WidgetSnapshot.Item(id: nb.id, title: hidden ? "" : nb.title, top: top, bottom: bottom,
+                                           locked: hidden, pages: nb.pages.count, modified: nb.modified)
             }
         let snapshot = WidgetSnapshot(notebooks: Array(items))
         guard snapshot != WidgetSnapshot.load(), let data = try? JSONEncoder().encode(snapshot) else { return }

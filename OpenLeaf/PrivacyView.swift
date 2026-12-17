@@ -28,7 +28,7 @@ struct PrivacySheet: View {
                  text: String(localized: "Arama için el yazın bu iPad'de, internet kullanılmadan tanınır. Okunan metin eşitlenmez ve yedeğe girmez.")),
             Item(symbol: "lock",
                  title: String(localized: "Kilitler"),
-                 text: String(localized: "Face ID ve Touch ID verini OpenLeaf hiç görmez; doğrulamayı iPadOS yapar. OpenLeaf PIN'inin kendisi saklanmaz: yalnızca geri çevrilemeyen bir özeti bu iPad'in anahtar zincirinde durur ve iCloud'a gitmez.")),
+                 text: String(localized: "Face ID ve Touch ID verini OpenLeaf hiç görmez; doğrulamayı iPadOS yapar. OpenLeaf PIN'inin kendisi saklanmaz: yalnızca kolayca geri çevrilemeyen bir özeti bu iPad'in anahtar zincirinde durur ve iCloud'a gitmez. Kilit, defteri uygulamanın içinde gizler; dosyaları şifrelemez. Kilitli defterler de yedeğe ve eşitlemeye girer; yedeği bir dosyaya ya da klasöre kaydetmek için önce kilidi açman istenir.")),
             Item(symbol: "server.rack",
                  title: String(localized: "Kendi sunucun"),
                  text: String(localized: "Nextcloud gibi kendi sunucunu kullanıyorsan ve uygulaması Dosyalar'da görünüyorsa, Otomatik yedek > Klasör ile oradaki bir klasörü seçebilirsin. Her sağlayıcı kalıcı erişime izin vermez; çalışmazsa “Yedeği Dosyalar'a kaydet” ile elle yedekle.")),

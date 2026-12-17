@@ -42,9 +42,10 @@ enum QuickAction: Equatable {
         }
     }
 
-    /// Kısayolları günceller: "Hızlı not" her zaman, "son defter" varsa adıyla
+    /// Kısayolları günceller: "Hızlı not" her zaman, "son defter" varsa adıyla.
+    /// Ana ekranda kilitsiz görünür: defter kilitliyse ya da uygulama kilidi açıksa adı yazılmaz.
     @MainActor
-    static func refresh(lastNotebook: Notebook?) {
+    static func refresh(lastNotebook: Notebook?, hideTitles: Bool) {
         var items = [UIApplicationShortcutItem(
             type: newNoteType,
             localizedTitle: String(localized: "Hızlı not"),
@@ -53,8 +54,8 @@ enum QuickAction: Equatable {
         if let nb = lastNotebook {
             items.insert(UIApplicationShortcutItem(
                 type: openType,
-                localizedTitle: nb.title,
-                localizedSubtitle: String(localized: "Son açılan"),
+                localizedTitle: nb.locked || hideTitles ? String(localized: "Son açılan defter") : nb.title,
+                localizedSubtitle: nb.locked || hideTitles ? nil : String(localized: "Son açılan"),
                 icon: UIApplicationShortcutIcon(systemImageName: "book.closed"),
                 userInfo: ["id": nb.id.uuidString as NSString]), at: 0)
         }

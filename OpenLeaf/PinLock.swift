@@ -14,12 +14,23 @@ enum PinKeychain {
     }
 
     static func read() -> PinHash? {
+        if case .found(let hash) = lookup() { hash } else { nil }
+    }
+
+    enum Lookup { case found(PinHash), missing, unavailable }
+
+    /// Kayıt hiç yoksa (ör. iPad yedekten geri yüklendi; kayıt yalnızca bu cihazdadır) `missing`,
+    /// o an okunamıyorsa (cihaz kilitli vb.) `unavailable` döner.
+    static func lookup() -> Lookup {
         var q = query
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: AnyObject?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
-        return try? JSONDecoder().decode(PinHash.self, from: data)
+        let status = SecItemCopyMatching(q as CFDictionary, &out)
+        if status == errSecItemNotFound { return .missing }
+        guard status == errSecSuccess, let data = out as? Data else { return .unavailable }
+        guard let hash = try? JSONDecoder().decode(PinHash.self, from: data) else { return .missing }
+        return .found(hash)
     }
 
     @discardableResult
@@ -114,11 +125,29 @@ final class PinGate {
         case disable
     }
 
+    /// Ayarlar okunamadan kuruldu (iPad yeniden başlayıp kilidi henüz açılmamışken arka planda başlatıldık)
+    private var pendingLoad = false
+
     private init() {
+        usesPIN = false
+        if UIApplication.shared.isProtectedDataAvailable { load() } else { pendingLoad = true }
+    }
+
+    /// iPad'in kilidi ilk kez açılmadan ayarlar dosyası okunamaz ve "PIN kapalı" gibi görünür. O sırada PIN
+    /// silinmemeli ve kilitler Face ID'ye düşmemeli: okuma kilit açılınca yapılır (`reloadIfNeeded`).
+    private func load() {
         let on = UserDefaults.standard.bool(forKey: Self.enabledKey)
         // Uygulama silinip yeniden kurulunca Keychain kaydı kalır; ayar yoksa eski PIN'i temizle
         if !on { PinKeychain.delete() }
-        usesPIN = on && PinKeychain.read() != nil
+        // Ayar açıksa PIN açıktır; Keychain o an okunamasa da kilitler Face ID'ye düşmez (PIN girilince yeniden okunur)
+        usesPIN = on
+    }
+
+    /// Kurulurken okunamayan ayarları, iPad'in kilidi açılınca okur
+    func reloadIfNeeded() {
+        guard pendingLoad, UIApplication.shared.isProtectedDataAvailable else { return }
+        pendingLoad = false
+        load()
     }
 
     private var attempts: PinAttempts {
@@ -141,7 +170,12 @@ final class PinGate {
             guard session == nil else { return }
             session = Session(title: String(localized: "OpenLeaf PIN'ini gir"), subtitle: reason, step: .verify(then: .run(done)))
         } else {
-            LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, _ in
+            let ctx = LAContext()
+            guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
+                notice = String(localized: "Bunun için iPad'de bir parola ayarlı olmalı. iPad Ayarları'ndan bir parola ekleyebilirsin.")
+                return
+            }
+            ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, _ in
                 guard ok else { return }
                 Task { @MainActor in done() }
             }
@@ -151,8 +185,26 @@ final class PinGate {
     // MARK: Ayarlar
 
     /// Yeni PIN belirletir (iki kez girilir). Kaydedilince kilitler PIN'le açılır.
-    func enable(_ done: @escaping () -> Void = {}) {
-        guard session == nil else { return }
+    /// PIN kilitli defterleri ve uygulama kilidini açtığı için önce iPad sahibi doğrulanır (Face ID, Touch ID
+    /// ya da iPad parolası); yoksa iPad'i eline alan biri kendi PIN'ini belirleyip kilitli defterleri açabilirdi.
+    /// iPad'de parola yoksa doğrulama yapılamaz: korunacak bir şey varsa (`protecting`) PIN belirlenmez ve
+    /// `failed` çağrılır; yoksa PIN doğrudan belirlenir.
+    func enable(protecting: Bool, failed: @escaping @MainActor (String) -> Void, _ done: @escaping () -> Void = {}) {
+        guard !usesPIN, session == nil else { return }
+        let ctx = LAContext()
+        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
+            if protecting { failed(String(localized: "Kilitli defterlerin ya da uygulama kilidin varken PIN belirlemek için iPad'de bir parola ayarlı olmalı. iPad Ayarları'ndan bir parola ekleyebilirsin.")) }
+            else { startChoosing(done) }
+            return
+        }
+        ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: String(localized: "OpenLeaf PIN'i belirlemek için")) { ok, _ in
+            guard ok else { return }
+            Task { @MainActor in self.startChoosing(done) }
+        }
+    }
+
+    private func startChoosing(_ done: @escaping () -> Void) {
+        guard !usesPIN, session == nil else { return }
         session = Session(title: String(localized: "Yeni PIN belirle"),
                           subtitle: String(localized: "6 haneli bir PIN seç"), step: .choose(done: done))
     }
@@ -227,7 +279,23 @@ final class PinGate {
         let pin = s.entered
         switch s.step {
         case .verify(let then):
-            guard let hash = PinKeychain.read() else { turnOff(); cancel(); return }
+            // Keychain okunamadı: PIN'i kapatma (kilitler başka yolla açılmasın); unutulduysa iPad parolasıyla sıfırlanır
+            let hash: PinHash
+            switch PinKeychain.lookup() {
+            case .found(let h): hash = h
+            case .unavailable:
+                session?.entered = ""
+                session?.info = String(localized: "PIN şu an okunamadı. Biraz sonra tekrar dene ya da “PIN'i unuttum” ile iPad parolanla sıfırla.")
+                return
+            case .missing:
+                // Bu iPad'de PIN kaydı yok (yedekten geri yükleme): PIN hiçbir zaman doğrulanamaz.
+                // Kilitler cihaz doğrulamasına döner; bekleyen iş yine doğrulamadan geçer.
+                turnOff()
+                withAnimation(Y.quick) { session = nil }
+                notice = String(localized: "Bu iPad'de kayıtlı bir PIN bulunamadı. Kilitler artık Face ID, Touch ID ya da iPad parolasıyla açılıyor.")
+                if case .run(let work) = then { authenticate(s.subtitle, work) }
+                return
+            }
             session?.busy = true
             // PBKDF2 kasıtlı olarak yavaş: ana iş parçacığını bekletmesin
             Task.detached(priority: .userInitiated) {
@@ -298,9 +366,12 @@ final class PinGate {
     }
 }
 
-/// Her şeyin üstünde duran PIN ekranı (uygulama kilidi ekranının da üstünde).
+/// Her şeyin üstünde duran PIN ekranı (uygulama kilidi ekranının da üstünde). Ayrı bir pencerede durur (CoverWindow.swift).
 struct PinPadHost: View {
     @State private var gate = PinGate.shared
+
+    /// PIN ekranı ya da PIN bilgisi gösteriliyor mu
+    @MainActor static var isShown: Bool { PinGate.shared.session != nil || PinGate.shared.notice != nil }
 
     var body: some View {
         ZStack {

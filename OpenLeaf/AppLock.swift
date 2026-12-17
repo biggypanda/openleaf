@@ -6,11 +6,24 @@ import LocalAuthentication
 @MainActor
 @Observable
 final class AppLock {
-    private static let storageKey = "kilit.acik"
+    static let storageKey = "kilit.acik"
 
     private(set) var enabled = UserDefaults.standard.bool(forKey: AppLock.storageKey)
     /// Kilit ekranı gösteriliyor mu
     private(set) var locked = UserDefaults.standard.bool(forKey: AppLock.storageKey)
+    /// Ayar, iPad'in kilidi ilk kez açılmadan (arka planda başlatılınca) okunamaz ve "kapalı" görünür
+    private var pendingLoad = !UIApplication.shared.isProtectedDataAvailable
+
+    /// Kurulurken okunamayan ayarı iPad'in kilidi açılınca okur; kilit açıksa uygulama kilitli başlar
+    func reloadIfNeeded() {
+        guard pendingLoad, UIApplication.shared.isProtectedDataAvailable else { return }
+        pendingLoad = false
+        enabled = UserDefaults.standard.bool(forKey: Self.storageKey)
+        if enabled {
+            locked = true
+            autoPrompted = false
+        }
+    }
     private var authenticating = false
     /// Kilit ekranında doğrulama kendiliğinden bir kez açılır; vazgeçilirse düğmeyle tekrar denenir
     private var autoPrompted = false
@@ -58,11 +71,28 @@ final class AppLock {
         }
     }
 
-    /// Kilidi açmak için önce bir kez doğrulama ister; cihazda parola yoksa hata metnini döndürür.
+    /// Kilidi açmak ya da kapatmak için önce bir kez doğrulama ister; cihazda parola yoksa açarken hata metnini döndürür.
+    /// Kapatmak da doğrulama ister: yoksa açık bırakılmış iPad'i alan biri kilidi kapatabilirdi.
     func setEnabled(_ on: Bool, failed: @escaping (String) -> Void) {
         guard on else {
-            enabled = false
-            UserDefaults.standard.set(false, forKey: Self.storageKey)
+            guard enabled else { return }
+            let turnOff = { @MainActor in
+                self.enabled = false
+                self.locked = false
+                UserDefaults.standard.set(false, forKey: Self.storageKey)
+            }
+            let reason = String(localized: "Uygulama kilidini kapatmak için")
+            if PinGate.shared.usesPIN {
+                PinGate.shared.authenticate(reason, turnOff)
+                return
+            }
+            let ctx = LAContext()
+            // Parola sonradan kaldırıldıysa doğrulama yapılamaz; kilit zaten açılamayacağı için kapatmaya izin ver
+            guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { turnOff(); return }
+            ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, _ in
+                guard ok else { return }
+                Task { @MainActor in turnOff() }
+            }
             return
         }
         if PinGate.shared.usesPIN {
@@ -89,13 +119,18 @@ final class AppLock {
 }
 
 /// Kilitliyken her şeyin üstünü kapatan ekran. Uygulama değiştiricide de notlar görünmesin diye
-/// uygulama ön planda değilken de gösterilir.
+/// uygulama ön planda değilken de gösterilir. Ayrı bir pencerede durur (CoverWindow.swift); sahnenin
+/// durumu oraya ortamdan gelmediği için dışarıdan verilir.
 struct LockCover: View {
-    @Environment(AppLock.self) private var lock
-    @Environment(\.scenePhase) private var scenePhase
+    var lock: AppLock
+    var scenePhase: ScenePhase
+
+    static func isShown(_ lock: AppLock, scenePhase: ScenePhase) -> Bool {
+        lock.locked || (lock.enabled && scenePhase != .active)
+    }
 
     var body: some View {
-        if lock.locked || (lock.enabled && scenePhase != .active) {
+        if Self.isShown(lock, scenePhase: scenePhase) {
             VStack(spacing: 18) {
                 Image(systemName: "lock.fill")
                     .font(.system(size: 44, weight: .regular))

@@ -22,6 +22,33 @@ struct OpenLeafApp: App {
         IntentInbox.handler = { QuickAction.deliver($0) }
     }
 
+    /// Ana ekranda (kısayol, widget) adın gizlenip gizlenmeyeceğini belirleyen durum
+    private var privacyKey: HomeScreenPrivacy {
+        HomeScreenPrivacy(appLock: appLock.enabled, locked: library.notebooks.filter(\.locked).map(\.id),
+                          shown: library.notebooks.filter { !$0.locked && !$0.trashed }.map(\.title))
+    }
+
+    private struct HomeScreenPrivacy: Equatable {
+        var appLock: Bool
+        var locked: [UUID]
+        /// Kısayollar ve Siri'nin önerdiği defter adları (kilitsiz, çöpte olmayan)
+        var shown: [String]
+    }
+
+    private func reloadLockSettings() {
+        PinGate.shared.reloadIfNeeded()
+        appLock.reloadIfNeeded()
+    }
+
+    private func refreshHomeScreen() {
+        QuickAction.refresh(lastNotebook: LastOpened.notebook.flatMap { id in
+            library.notebooks.first { $0.id == id && !$0.trashed }
+        }, hideTitles: appLock.enabled)
+        WidgetSnapshotWriter.write(library, hideTitles: appLock.enabled)
+        // Siri ve Spotlight'ın önerdiği defter adları sistemde önbelleklenir: kilitlenen defterin adı orada kalmasın
+        OpenLeafShortcuts.updateAppShortcutParameters()
+    }
+
     var body: some Scene {
         WindowGroup {
             LibraryView()
@@ -29,9 +56,6 @@ struct OpenLeafApp: App {
                 .environment(backup)
                 .environment(sync)
                 .environment(appLock)
-                .overlay { LockCover().environment(appLock) }
-                // PIN ekranı uygulama kilidi ekranının da üstünde durur
-                .overlay { PinPadHost() }
                 .task { backup.start() }
                 // Açık bırakıldıysa eşitleme başlar (yeniden çağrı zararsız: motor varsa bir şey yapmaz)
                 .task { sync.startIfEnabled() }
@@ -50,6 +74,7 @@ struct OpenLeafApp: App {
                 // Dizin okunamadıysa (ör. kilit açılmadan başlatıldık) cihazın kilidi açılınca yeniden dene
                 .onReceive(NotificationCenter.default.publisher(
                     for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
+                    reloadLockSettings()
                     library.reloadIfUnavailable()
                 }
                 // Dizin sonradan okununca bekleyen eşitleme ve yedek başlasın
@@ -58,18 +83,20 @@ struct OpenLeafApp: App {
                     sync.startIfEnabled()
                     backup.refresh(thenBackUp: true)
                 }
+                // Bir defter kilitlenince ya da uygulama kilidi açılınca ana ekrandaki adlar hemen gizlensin
+                // (eşitlemeyle başka iPad'den gelen kilit de dahil); yalnızca arka plana geçişi beklemesin
+                .onChange(of: privacyKey) { refreshHomeScreen() }
         }
         .onChange(of: scenePhase) { _, phase in
+            // Kilit ayarları, ekran görünmeden (etkin olmadan önceki ara durumda da) okunmuş olsun
+            if phase != .background { reloadLockSettings() }
             switch phase {
             case .background:
                 // Arka plana geçerken bekleyen tüm kayıtları diske yaz, sonra yedeğe gönder
                 library.flush()
                 backup.backUpIfNeeded(inBackground: true)
                 appLock.lock()
-                QuickAction.refresh(lastNotebook: LastOpened.notebook.flatMap { id in
-                    library.notebooks.first { $0.id == id && !$0.trashed }
-                })
-                WidgetSnapshotWriter.write(library)
+                refreshHomeScreen()
             case .active:
                 library.reloadIfUnavailable()
                 // iCloud oturumu bu arada açılmış ya da kapanmış olabilir

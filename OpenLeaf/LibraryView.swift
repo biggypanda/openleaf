@@ -114,15 +114,6 @@ struct LibraryView: View {
                     .zIndex(1)
             }
 
-            // Kilitli defter açıkken uygulama arka plana geçtiyse dönüşte yeniden doğrulama ister
-            if let doc = openDoc, let nb = notebook(doc.id), nb.locked, docRelocked || scenePhase != .active {
-                NotebookLockCover(title: nb.title, unlock: unlockOpenDoc, close: {
-                    docRelocked = false
-                    openDoc = nil
-                })
-                .zIndex(2)
-            }
-
             // Dizin okunamadı: boş kütüphane gösterme (defterler silinmiş sanılmasın), yeniden denet
             if library.indexUnavailable {
                 LibraryUnavailableView { library.reloadIfUnavailable() }
@@ -130,6 +121,23 @@ struct LibraryView: View {
             }
         }
         .animation(Y.springSoft, value: openDoc)
+        // Kilit ekranları ayrı pencerelerde, açık sayfaların (paylaşım, ayarlar) da üstünde durur. Sıra: kilitli defter,
+        // uygulama kilidi, en üstte PIN.
+        // Kilitli defter açıkken uygulama arka plana geçtiyse dönüşte yeniden doğrulama ister
+        .coverWindow(level: 0, visible: relockedNotebook != nil) {
+            if let nb = relockedNotebook {
+                NotebookLockCover(title: nb.title, unlock: unlockOpenDoc, close: {
+                    docRelocked = false
+                    openDoc = nil
+                })
+            }
+        }
+        .coverWindow(level: 1, visible: LockCover.isShown(appLock, scenePhase: scenePhase)) {
+            LockCover(lock: appLock, scenePhase: scenePhase)
+        }
+        .coverWindow(level: 2, visible: PinPadHost.isShown) {
+            PinPadHost()
+        }
         .onChange(of: openDoc) { docRelocked = false }
         .onChange(of: scenePhase) { _, phase in
             guard let doc = openDoc, notebook(doc.id)?.locked == true else { return }
@@ -170,7 +178,10 @@ struct LibraryView: View {
         .onReceive(NotificationCenter.default.publisher(for: QuickAction.received)) { _ in handleQuickAction() }
         .task { handleQuickAction() }
         .alert(Text(verbatim: "OpenLeaf PIN"), isPresented: $showPinInfo) {
-            Button("PIN belirle") { PinGate.shared.enable() }
+            Button("PIN belirle") {
+                let protecting = appLock.enabled || library.notebooks.contains { $0.locked }
+                PinGate.shared.enable(protecting: protecting) { lockError = $0 }
+            }
             Button("Vazgeç", role: .cancel) {}
         } message: {
             Text("Uygulama kilidi ve kilitli defterler 6 haneli bir PIN ile açılır. Face ID ve iPad parolası bu kilitleri açamaz. PIN'i unutursan iPad parolanla sıfırlayabilirsin; o zaman kilitler yeniden iPad parolasıyla açılır.")
@@ -464,8 +475,11 @@ struct LibraryView: View {
             .padding(.horizontal, 20).padding(.vertical, 12)
             .fileExporter(isPresented: $showBackupExport, document: backupDoc, contentType: .data,
                           defaultFilename: BackupDocument.defaultName()) { result in
-                if case .success = result {
+                switch result {
+                case .success:
                     backupMessage = (String(localized: "Yedek kaydedildi"), String(localized: "Tüm defterlerin tek dosyada. Uygulamayı silsen bile bu dosyadan geri yükleyebilirsin."))
+                case .failure(let error):
+                    backupMessage = (String(localized: "Yedek kaydedilemedi"), error.localizedDescription)
                 }
                 backupDoc = nil
             }
@@ -536,7 +550,16 @@ struct LibraryView: View {
         }
     }
 
+    /// Yedek dosyası kilitli defterleri de içerir ve uygulamanın dışına çıkar: kilitli defter varsa önce kilidi açmayı ister.
     private func exportBackup() {
+        if library.notebooks.contains(where: \.locked) {
+            NotebookLock.authenticate(String(localized: "Kilitli defterleri de içeren yedeği kaydetmek için")) { makeBackupFile() }
+        } else {
+            makeBackupFile()
+        }
+    }
+
+    private func makeBackupFile() {
         do {
             backupDoc = BackupDocument(data: try library.makeBackup())
             showBackupExport = true
@@ -692,15 +715,19 @@ struct LibraryView: View {
     private func menu(for nb: Notebook) -> some View {
         if nb.trashed {
             Button("Geri yükle", systemImage: "arrow.uturn.backward") { afterMenu { library.update(nb.id) { $0.trashed = false } } }
-            Button("Kalıcı olarak sil", systemImage: "trash", role: .destructive) { afterMenu { library.deleteForever(nb.id) } }
+            Button("Kalıcı olarak sil", systemImage: "trash", role: .destructive) {
+                afterMenu { whenUnlocked(nb, reason: String(localized: "Defteri kalıcı olarak silmek için")) { library.deleteForever(nb.id) } }
+            }
         } else {
             Button(nb.favorite ? String(localized: "Favorilerden çıkar") : String(localized: "Favorilere ekle"), systemImage: nb.favorite ? "star.slash" : "star") {
                 afterMenu { library.update(nb.id) { $0.favorite.toggle() } }
             }
             Button("Yeniden adlandır", systemImage: "pencil") {
                 afterMenu {
-                    notebookName = nb.title
-                    renamingNotebook = nb
+                    whenUnlocked(nb, reason: String(localized: "Defteri yeniden adlandırmak için")) {
+                        notebookName = nb.title
+                        renamingNotebook = nb
+                    }
                 }
             }
             Button("Çoğalt", systemImage: "plus.square.on.square") {
@@ -745,7 +772,11 @@ struct LibraryView: View {
             }
             Divider()
             Button("Çöpe taşı", systemImage: "trash", role: .destructive) {
-                afterMenu { withAnimation(Y.spring) { library.update(nb.id) { $0.trashed = true } } }
+                afterMenu {
+                    whenUnlocked(nb, reason: String(localized: "Defteri çöpe taşımak için")) {
+                        withAnimation(Y.spring) { library.update(nb.id) { $0.trashed = true } }
+                    }
+                }
             }
         }
     }
@@ -754,9 +785,18 @@ struct LibraryView: View {
         library.notebooks.first { $0.id == id }
     }
 
+    /// Açık olan ve kilit ekranıyla kapatılması gereken kilitli defter
+    private var relockedNotebook: Notebook? {
+        guard let doc = openDoc, let nb = notebook(doc.id), nb.locked, docRelocked || scenePhase != .active else { return nil }
+        return nb
+    }
+
     /// Kilitli defter için önce Face ID / parola ister; kilitsizse işi hemen yapar
+    /// Menü açıldıktan sonra defter değişmiş ya da kaybolmuş olabilir: güncel hâli bulunamazsa hiçbir şey yapılmaz,
+    /// menüdeki ya da güncel hâlinden biri kilitliyse doğrulama istenir.
     private func whenUnlocked(_ nb: Notebook, reason: String, _ work: @escaping @MainActor () -> Void) {
-        if notebook(nb.id)?.locked == true { NotebookLock.authenticate(reason, work) } else { work() }
+        guard let current = notebook(nb.id) else { return }
+        if current.locked || nb.locked { NotebookLock.authenticate(reason, work) } else { work() }
     }
 
     private func open(_ nb: Notebook) {

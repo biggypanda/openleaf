@@ -24726,6 +24726,696 @@
           }
         }
       }
+    },
+    "Uygulama kilidini kapatmak için": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um die App-Sperre auszuschalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To turn off the app lock"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para desactivar el bloqueo de la app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour désactiver le verrouillage de l'app"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per disattivare il blocco dell'app"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para desativar o bloqueio do app"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama kilidini kapatmak için"
+          }
+        }
+      }
+    },
+    "Yedeği silmek için": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um das Backup zu löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To delete the backup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para eliminar la copia de seguridad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour supprimer la sauvegarde"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per eliminare il backup"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para apagar o backup"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedeği silmek için"
+          }
+        }
+      }
+    },
+    "Kilitli defterleri klasöre yedeklemek için": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um gesperrte Notizbücher in einem Ordner zu sichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To back up locked notebooks to a folder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para guardar los cuadernos bloqueados en una carpeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour sauvegarder les carnets verrouillés dans un dossier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per salvare i quaderni bloccati in una cartella"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para fazer backup dos cadernos bloqueados em uma pasta"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitli defterleri klasöre yedeklemek için"
+          }
+        }
+      }
+    },
+    "Yedek kaydedilemedi": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup konnte nicht gesichert werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save the backup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar la copia de seguridad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'enregistrer la sauvegarde"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare il backup"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar o backup"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek kaydedilemedi"
+          }
+        }
+      }
+    },
+    "Kilitli defterleri de içeren yedeği kaydetmek için": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um ein Backup mit gesperrten Notizbüchern zu sichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To save a backup that includes locked notebooks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para guardar una copia que incluye cuadernos bloqueados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour enregistrer une sauvegarde qui contient des carnets verrouillés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per salvare un backup che include quaderni bloccati"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para salvar um backup que inclui cadernos bloqueados"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitli defterleri de içeren yedeği kaydetmek için"
+          }
+        }
+      }
+    },
+    "Defteri kalıcı olarak silmek için": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um das Notizbuch endgültig zu löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To delete the notebook permanently"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para eliminar el cuaderno de forma permanente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour supprimer définitivement le carnet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per eliminare il quaderno in modo definitivo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para apagar o caderno definitivamente"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defteri kalıcı olarak silmek için"
+          }
+        }
+      }
+    },
+    "Defteri yeniden adlandırmak için": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um das Notizbuch umzubenennen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To rename the notebook"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cambiar el nombre del cuaderno"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour renommer le carnet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per rinominare il quaderno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para renomear o caderno"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defteri yeniden adlandırmak için"
+          }
+        }
+      }
+    },
+    "Defteri çöpe taşımak için": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um das Notizbuch in den Papierkorb zu legen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To move the notebook to the trash"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para mover el cuaderno a la papelera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour mettre le carnet à la corbeille"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per spostare il quaderno nel cestino"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para mover o caderno para a lixeira"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defteri çöpe taşımak için"
+          }
+        }
+      }
+    },
+    "Kilitli defterlerin ya da uygulama kilidin varken PIN belirlemek için iPad'de bir parola ayarlı olmalı. iPad Ayarları'ndan bir parola ekleyebilirsin.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um eine PIN festzulegen, während Notizbücher oder die App gesperrt sind, braucht dein iPad einen Code. Du kannst ihn in den iPad-Einstellungen hinzufügen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To set a PIN while you have locked notebooks or the app lock on, your iPad needs a passcode. You can add one in iPad Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para crear un PIN mientras tienes cuadernos bloqueados o el bloqueo de la app activado, tu iPad necesita un código. Puedes añadirlo en los Ajustes del iPad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour définir un code PIN alors que des carnets ou l'app sont verrouillés, ton iPad doit avoir un code. Tu peux en ajouter un dans les Réglages de l'iPad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per impostare un PIN mentre hai quaderni bloccati o il blocco dell'app attivo, l'iPad deve avere un codice. Puoi aggiungerlo nelle Impostazioni dell'iPad."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para definir um PIN enquanto há cadernos bloqueados ou o bloqueio do app ativado, seu iPad precisa de um código. Você pode adicionar um nos Ajustes do iPad."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitli defterlerin ya da uygulama kilidin varken PIN belirlemek için iPad'de bir parola ayarlı olmalı. iPad Ayarları'ndan bir parola ekleyebilirsin."
+          }
+        }
+      }
+    },
+    "OpenLeaf PIN'i belirlemek için": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um deine OpenLeaf-PIN festzulegen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To set your OpenLeaf PIN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para crear tu PIN de OpenLeaf"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour définir ton code OpenLeaf"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per impostare il PIN di OpenLeaf"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para definir seu PIN do OpenLeaf"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf PIN'i belirlemek için"
+          }
+        }
+      }
+    },
+    "PIN şu an okunamadı. Biraz sonra tekrar dene ya da “PIN'i unuttum” ile iPad parolanla sıfırla.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die PIN kann gerade nicht gelesen werden. Versuch es gleich noch einmal oder setze sie mit „PIN vergessen“ über deinen iPad-Code zurück."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PIN can't be read right now. Try again in a moment, or reset it with your iPad passcode using “Forgot PIN”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no se puede leer el PIN. Vuelve a intentarlo en un momento o restablécelo con el código del iPad desde “He olvidado el PIN”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le code PIN ne peut pas être lu pour l'instant. Réessaie dans un moment ou réinitialise-le avec le code de ton iPad via « Code oublié »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento il PIN non si può leggere. Riprova tra poco o reimpostalo con il codice dell'iPad da “PIN dimenticato”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler o PIN agora. Tente de novo daqui a pouco ou redefina com o código do iPad em “Esqueci o PIN”."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN şu an okunamadı. Biraz sonra tekrar dene ya da “PIN'i unuttum” ile iPad parolanla sıfırla."
+          }
+        }
+      }
+    },
+    "Face ID ve Touch ID verini OpenLeaf hiç görmez; doğrulamayı iPadOS yapar. OpenLeaf PIN'inin kendisi saklanmaz: yalnızca kolayca geri çevrilemeyen bir özeti bu iPad'in anahtar zincirinde durur ve iCloud'a gitmez. Kilit, defteri uygulamanın içinde gizler; dosyaları şifrelemez. Kilitli defterler de yedeğe ve eşitlemeye girer; yedeği bir dosyaya ya da klasöre kaydetmek için önce kilidi açman istenir.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf sieht deine Face ID- oder Touch ID-Daten nie; die Prüfung übernimmt iPadOS. Deine OpenLeaf-PIN selbst wird nicht gespeichert: Nur ein schwer umkehrbarer Hash liegt im Schlüsselbund dieses iPad und geht nie in die iCloud. Eine Sperre verbirgt das Notizbuch in der App; die Dateien werden nicht verschlüsselt. Gesperrte Notizbücher sind trotzdem in Backups und der Synchronisierung enthalten; bevor ein Backup in einer Datei oder einem Ordner gesichert wird, musst du entsperren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf never sees your Face ID or Touch ID data; iPadOS does the checking. Your OpenLeaf PIN itself isn't stored: only a hash that is hard to reverse is kept in this iPad's keychain, and it never goes to iCloud. A lock hides the notebook inside the app; it doesn't encrypt the files. Locked notebooks are still included in backups and sync; to save a backup to a file or folder, you're asked to unlock first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf nunca ve tus datos de Face ID o Touch ID; la comprobación la hace iPadOS. Tu PIN de OpenLeaf no se guarda: solo se guarda un resumen difícil de revertir en el llavero de este iPad, que nunca va a iCloud. El bloqueo oculta el cuaderno dentro de la app; no cifra los archivos. Los cuadernos bloqueados también entran en las copias de seguridad y la sincronización; para guardar una copia en un archivo o carpeta, primero se te pide desbloquear."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf ne voit jamais tes données Face ID ou Touch ID ; c'est iPadOS qui vérifie. Ton code OpenLeaf lui-même n'est pas enregistré : seule une empreinte difficile à inverser est gardée dans le trousseau de cet iPad, et elle ne va jamais dans iCloud. Le verrou cache le carnet dans l'app ; il ne chiffre pas les fichiers. Les carnets verrouillés sont quand même inclus dans les sauvegardes et la synchronisation ; pour enregistrer une sauvegarde dans un fichier ou un dossier, il faut d'abord déverrouiller."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLeaf non vede mai i tuoi dati di Face ID o Touch ID: la verifica la fa iPadOS. Il tuo PIN di OpenLeaf non viene salvato: solo un'impronta difficile da invertire resta nel portachiavi di questo iPad e non va mai su iCloud. Il blocco nasconde il quaderno nell'app; non cifra i file. Anche i quaderni bloccati finiscono nei backup e nella sincronizzazione; per salvare un backup in un file o in una cartella ti viene chiesto prima di sbloccare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O OpenLeaf nunca vê seus dados de Face ID ou Touch ID; quem verifica é o iPadOS. Seu PIN do OpenLeaf não é guardado: apenas um resumo difícil de reverter fica nas chaves deste iPad e nunca vai para o iCloud. O bloqueio esconde o caderno dentro do app; ele não criptografa os arquivos. Cadernos bloqueados também entram no backup e na sincronização; para salvar um backup em um arquivo ou pasta, você precisa desbloquear antes."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID ve Touch ID verini OpenLeaf hiç görmez; doğrulamayı iPadOS yapar. OpenLeaf PIN'inin kendisi saklanmaz: yalnızca kolayca geri çevrilemeyen bir özeti bu iPad'in anahtar zincirinde durur ve iCloud'a gitmez. Kilit, defteri uygulamanın içinde gizler; dosyaları şifrelemez. Kilitli defterler de yedeğe ve eşitlemeye girer; yedeği bir dosyaya ya da klasöre kaydetmek için önce kilidi açman istenir."
+          }
+        }
+      }
+    },
+    "Son açılan defter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt geöffnetes Notizbuch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last opened notebook"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último cuaderno abierto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier carnet ouvert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultimo quaderno aperto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último caderno aberto"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son açılan defter"
+          }
+        }
+      }
+    },
+    "Bu iPad'de kayıtlı bir PIN bulunamadı. Kilitler artık Face ID, Touch ID ya da iPad parolasıyla açılıyor.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem iPad wurde keine gespeicherte PIN gefunden. Sperren lassen sich jetzt mit Face ID, Touch ID oder deinem iPad-Code öffnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No saved PIN was found on this iPad. Locks now open with Face ID, Touch ID or your iPad passcode."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ningún PIN guardado en este iPad. Los bloqueos ahora se abren con Face ID, Touch ID o el código del iPad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun code PIN enregistré n'a été trouvé sur cet iPad. Les verrous s'ouvrent maintenant avec Face ID, Touch ID ou le code de ton iPad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su questo iPad non è stato trovato nessun PIN salvato. Ora i blocchi si aprono con Face ID, Touch ID o il codice dell'iPad."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum PIN salvo foi encontrado neste iPad. Os bloqueios agora abrem com Face ID, Touch ID ou o código do iPad."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPad'de kayıtlı bir PIN bulunamadı. Kilitler artık Face ID, Touch ID ya da iPad parolasıyla açılıyor."
+          }
+        }
+      }
+    },
+    "Bunun için iPad'de bir parola ayarlı olmalı. iPad Ayarları'ndan bir parola ekleyebilirsin.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dafür braucht dein iPad einen Code. Du kannst ihn in den iPad-Einstellungen hinzufügen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This needs a passcode on your iPad. You can add one in iPad Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para esto, tu iPad necesita un código. Puedes añadirlo en los Ajustes del iPad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour cela, ton iPad doit avoir un code. Tu peux en ajouter un dans les Réglages de l'iPad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per farlo, l'iPad deve avere un codice. Puoi aggiungerlo nelle Impostazioni dell'iPad."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para isso, seu iPad precisa de um código. Você pode adicionar um nos Ajustes do iPad."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun için iPad'de bir parola ayarlı olmalı. iPad Ayarları'ndan bir parola ekleyebilirsin."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
