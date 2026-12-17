@@ -368,6 +368,8 @@ extension Library {
             var copy = Notebook(id: UUID(), title: nb.title + String(localized: " (çakışma kopyası)"),
                                 kind: .whiteboard, cover: nb.cover, paper: nb.paper, size: nb.size)
             copy.folder = nb.folder
+            // Kilitli tahtanın kopyası da kilitli kalır (yoksa el yazısı kilitsiz bir defterde görünürdü)
+            copy.locked = nb.locked
             store.createDir(copy.id)
             let p = conflictPage(from: src, fromNotebook: nb.id, toNotebook: copy.id)
             copy.pages = [p]
