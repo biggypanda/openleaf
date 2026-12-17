@@ -70,7 +70,7 @@ final class NotebookStore: @unchecked Sendable {
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyyMMdd-HHmmss"
         let url = root.appendingPathComponent("index-kurtarma-\(f.string(from: Date())).json")
-        attempt { try data.write(to: url, options: .atomic) }
+        attempt(url, lasting: false) { try data.write(to: url, options: .atomic) }
     }
 
     func writeIndex(_ list: [Notebook]) {
@@ -78,7 +78,7 @@ final class NotebookStore: @unchecked Sendable {
         queue.async {
             let enc = JSONEncoder()
             enc.outputFormatting = [.sortedKeys]
-            self.attempt { try enc.encode(list).write(to: url, options: .atomic) }
+            self.attempt(url) { try enc.encode(list).write(to: url, options: .atomic) }
         }
     }
 
@@ -87,10 +87,39 @@ final class NotebookStore: @unchecked Sendable {
     /// Bir dosya yazılamadığında (ör. disk dolu) yayınlanır; arayüz kullanıcıyı uyarır.
     static let writeFailed = Notification.Name("openleaf.yazmaHatasi")
 
-    private func attempt(_ work: () throws -> Void) {
-        do { try work() } catch {
-            failures += 1
-            NotificationCenter.default.post(name: Self.writeFailed, object: nil)
+    /// Yazma yeniden başarılı olunca (ör. yer açıldı) yayınlanır; uyarı şeridi kalkar
+    static let writeRecovered = Notification.Name("openleaf.yazmaDuzeldi")
+    /// `writeFailed` bildiriminde: dosya yeniden yazılana kadar sorun sürüyor mu (Bool)
+    static let lastingKey = "kalici"
+
+    /// Son yazması başarısız olan dosyalar (yalnızca kuyrukta okunur/yazılır). Uyarı, hepsi yeniden yazılabilene
+    /// kadar kalkmaz: büyük bir mürekkep dosyası yazılamazken küçük dizin dosyasının yazılması "düzeldi" sayılmaz.
+    private var failingPaths: Set<String> = []
+
+    /// `lasting: false`: bir daha yazılmayacak tek seferlik dosya (ör. kurtarma kopyası); uyarı verir ama şerit kalıcı olmaz
+    private func attempt(_ url: URL, lasting: Bool = true, _ work: () throws -> Void) {
+        do {
+            try work()
+            cleared([url.path])
+        } catch {
+            markFailed(url, lasting: lasting)
+        }
+    }
+
+    /// Kuyrukta çağrılır
+    private func markFailed(_ url: URL, lasting: Bool = true) {
+        failures += 1
+        if lasting { failingPaths.insert(url.path) }
+        NotificationCenter.default.post(name: Self.writeFailed, object: nil, userInfo: [Self.lastingKey: lasting])
+    }
+
+    /// Kuyrukta çağrılır: bu dosyalar artık sorunlu değil; sorunlu dosya kalmadıysa uyarı kalkar
+    private func cleared(_ paths: [String]) {
+        guard !failingPaths.isEmpty else { return }
+        let before = failingPaths.count
+        failingPaths.subtract(paths)
+        if failingPaths.count < before, failingPaths.isEmpty {
+            NotificationCenter.default.post(name: Self.writeRecovered, object: nil)
         }
     }
 
@@ -112,7 +141,7 @@ final class NotebookStore: @unchecked Sendable {
     func writeFolders(_ list: [Folder]) {
         let url = foldersURL
         queue.async {
-            self.attempt { try JSONEncoder().encode(list).write(to: url, options: .atomic) }
+            self.attempt(url) { try JSONEncoder().encode(list).write(to: url, options: .atomic) }
         }
     }
 
@@ -124,7 +153,12 @@ final class NotebookStore: @unchecked Sendable {
 
     func deleteDir(_ id: UUID) {
         let url = dir(id)
-        queue.async { try? FileManager.default.removeItem(at: url) }
+        queue.async {
+            try? FileManager.default.removeItem(at: url)
+            // Silinen defterin yazılamayan dosyaları artık uyarı sebebi değil
+            let prefix = url.path.hasSuffix("/") ? url.path : url.path + "/"
+            self.cleared(self.failingPaths.filter { $0.hasPrefix(prefix) })
+        }
     }
 
     /// Bekleyen yazmalar bittikten sonra klasörü kopyalar.
@@ -168,6 +202,8 @@ final class NotebookStore: @unchecked Sendable {
                 try fm.moveItem(at: url, to: aside)
                 return true
             } catch {
+                // Sayfa yazılamadı sayılır: aynı dosya sonra yazılabilince uyarı kalkar
+                markFailed(url)
                 return false
             }
         }
@@ -180,9 +216,9 @@ final class NotebookStore: @unchecked Sendable {
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             if data.isEmpty {
                 // Silinemeyen eski mürekkep de bir yazma hatasıdır (eşitleme tabanı ilerlemesin)
-                if FileManager.default.fileExists(atPath: url.path) { self.attempt { try FileManager.default.removeItem(at: url) } }
+                if FileManager.default.fileExists(atPath: url.path) { self.attempt(url) { try FileManager.default.removeItem(at: url) } }
             }
-            else { self.attempt { try data.write(to: url, options: .atomic) } }
+            else { self.attempt(url) { try data.write(to: url, options: .atomic) } }
         }
     }
 
@@ -192,7 +228,7 @@ final class NotebookStore: @unchecked Sendable {
         queue.sync {
             guard fm.fileExists(atPath: src.path) else { return }
             try? fm.removeItem(at: dst)
-            attempt { try fm.moveItem(at: src, to: dst) }
+            attempt(dst) { try fm.moveItem(at: src, to: dst) }
         }
     }
 
@@ -207,7 +243,7 @@ final class NotebookStore: @unchecked Sendable {
         queue.async {
             // Defter bu arada silindiyse (klasörü yok) yazma; bu bir kayıt hatası değil
             guard FileManager.default.fileExists(atPath: url.deletingLastPathComponent().path) else { return }
-            self.attempt { try data.write(to: url, options: .atomic) }
+            self.attempt(url) { try data.write(to: url, options: .atomic) }
         }
     }
 

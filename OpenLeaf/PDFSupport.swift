@@ -10,13 +10,31 @@ extension Library {
         case unreadable
         /// Defterin kendi PDF'i açılamadı (ör. iCloud'dan henüz inmedi ya da bozuk): üstüne yazılmaz
         case notebookPDFUnavailable
+        /// Yazılamadı, iPad'de yer kalmamış görünüyor
+        case diskFull
         var errorDescription: String? {
             switch self {
             case .unreadable: String(localized: "Bu dosya açılamadı. Bozuk ya da parola korumalı bir PDF olabilir.")
             case .notebookPDFUnavailable:
                 String(localized: "Defterin PDF'i şu an açılamıyor; iCloud'dan hâlâ iniyor olabilir. Defter değiştirilmedi. Biraz sonra tekrar dene.")
+            case .diskFull:
+                String(localized: "iPad'de yer kalmadığı için kaydedilemedi. Biraz yer açıp tekrar dene; defter değiştirilmedi.")
             }
         }
+    }
+
+    /// PDFKit yazamadığında: boş yer yazılacak dosyaya yetmiyorsa "yer kalmadı", yetiyorsa "açılamadı".
+    /// `needs`: yazılacak dosyanın yaklaşık boyutu (birleştirilen PDF'lerin toplamı).
+    nonisolated static func writeError(near url: URL, needs: Int64) -> ImportError {
+        let free = (try? url.deletingLastPathComponent()
+            .resourceValues(forKeys: [.volumeAvailableCapacityKey]))?.volumeAvailableCapacity
+        // Yazma sırasında geçici kopyalar da yer tutar: iki katı ve en az 50 MB pay bırak
+        if let free, Int64(free) < max(needs * 2, 50_000_000) { return .diskFull }
+        return .unreadable
+    }
+
+    nonisolated static func fileSize(_ url: URL) -> Int64 {
+        Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
     }
 
     /// PDF'i yeni defterin klasörüne kopyalar, her sayfası için bir not sayfası açar
@@ -135,7 +153,8 @@ extension Library {
             try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
             let temp = dest.deletingLastPathComponent().appendingPathComponent("source-yeni-\(UUID().uuidString).pdf")
             defer { try? fm.removeItem(at: temp) }
-            guard merged.write(to: temp) else { throw ImportError.unreadable }
+            // PDFKit yazamadığında neden vermez: yer azsa (yaklaşık 50 MB altı) bunu söyle, "bozuk dosya" deme
+            guard merged.write(to: temp) else { throw Self.writeError(near: temp, needs: Self.fileSize(dest) + Self.fileSize(source)) }
             if fm.fileExists(atPath: dest.path) {
                 _ = try fm.replaceItemAt(dest, withItemAt: temp)
             } else {

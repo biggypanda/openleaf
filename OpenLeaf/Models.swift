@@ -587,10 +587,8 @@ final class Library {
         let k = key(id, page)
         if damagedInk.contains(k) {
             // Sayfanın asıl mürekkebi okunamamıştı: üstüne yazmadan önce kenara al, alınamazsa hiç yazma
-            guard store.keepDrawingAside(id, page) else {
-                NotificationCenter.default.post(name: NotebookStore.writeFailed, object: nil)
-                return
-            }
+            // Alınamazsa mağaza uyarıyı kendisi yayınlar
+            guard store.keepDrawingAside(id, page) else { return }
             damagedInk.remove(k)
         }
         drawingCache.set(k, data)

@@ -109,17 +109,42 @@ struct OpenLeafApp: App {
 }
 
 /// Bir kayıt diske yazılamazsa (ör. depolama dolu) kullanıcıyı uyarır; her açılışta bir kez.
+/// Yazma hatası (ör. disk dolu): yazmalar başarısız oldukça altta kalıcı bir şerit durur, ilk başarılı yazmada kalkar.
+/// Uyarı penceresi sorun başladığında çıkar, en fazla 5 dakikada bir tekrarlar; şerite dokununca da açılır.
 private struct WriteFailureAlert: ViewModifier {
     @State private var shown = false
-    @State private var warned = false
+    @State private var failing = false
+    @State private var lastAlert: Date?
 
     func body(content: Content) -> some View {
         content
+            .overlay(alignment: .bottom) {
+                if failing {
+                    Button { shown = true } label: {
+                        Label("Değişiklikler kaydedilemiyor", systemImage: "exclamationmark.triangle.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 16).padding(.vertical, 10)
+                            .background(Y.danger, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.bottom, 20)
+                    .accessibilityHint("Ayrıntıları gösterir")
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(Y.quick, value: failing)
             .onReceive(NotificationCenter.default.publisher(for: NotebookStore.writeFailed)
-                .receive(on: DispatchQueue.main)) { _ in
-                guard !warned else { return }
-                warned = true
+                .receive(on: DispatchQueue.main)) { note in
+                if note.userInfo?[NotebookStore.lastingKey] as? Bool != false { failing = true }
+                if let lastAlert, Date().timeIntervalSince(lastAlert) < 300 { return }
+                lastAlert = Date()
                 shown = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NotebookStore.writeRecovered)
+                .receive(on: DispatchQueue.main)) { _ in
+                // Uyarı penceresinin 5 dakikalık aralığı sıfırlanmaz: sorun gidip gelirse her kayıtta pencere açılmasın
+                failing = false
             }
             .alert("Kaydedilemedi", isPresented: $shown) {
                 Button("Tamam", role: .cancel) {}
