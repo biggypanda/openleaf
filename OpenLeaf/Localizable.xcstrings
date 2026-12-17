@@ -24542,6 +24542,144 @@
           }
         }
       }
+    },
+    "Kütüphane şu an açılamıyor": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Bibliothek lässt sich gerade nicht öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't Open Your Library Right Now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede abrir tu biblioteca ahora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'ouvrir ta bibliothèque pour le moment"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento non è possibile aprire la tua libreria"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir sua biblioteca agora"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kütüphane şu an açılamıyor"
+          }
+        }
+      }
+    },
+    "Defterlerin silinmedi. iPad'in kilidini yeni açtıysan biraz bekleyip tekrar dene. Sorun sürerse uygulamayı kapatıp yeniden aç.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Notizbücher wurden nicht gelöscht. Wenn du dein iPad gerade entsperrt hast, warte kurz und versuch es noch einmal. Wenn es weiter passiert, schließe die App und öffne sie neu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notebooks haven't been deleted. If you just unlocked your iPad, wait a moment and try again. If it keeps happening, close the app and open it again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus cuadernos no se han borrado. Si acabas de desbloquear el iPad, espera un momento y vuelve a intentarlo. Si sigue pasando, cierra la app y ábrela de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes carnets n'ont pas été supprimés. Si tu viens de déverrouiller ton iPad, attends un instant puis réessaie. Si le problème persiste, ferme l'app et rouvre-la."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi quaderni non sono stati eliminati. Se hai appena sbloccato l'iPad, attendi un momento e riprova. Se succede ancora, chiudi l'app e riaprila."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus cadernos não foram apagados. Se você acabou de desbloquear o iPad, espere um pouco e tente de novo. Se continuar, feche o app e abra de novo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defterlerin silinmedi. iPad'in kilidini yeni açtıysan biraz bekleyip tekrar dene. Sorun sürerse uygulamayı kapatıp yeniden aç."
+          }
+        }
+      }
+    },
+    "Tekrar dene": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentar novamente"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrar dene"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

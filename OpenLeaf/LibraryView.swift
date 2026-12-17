@@ -122,6 +122,12 @@ struct LibraryView: View {
                 })
                 .zIndex(2)
             }
+
+            // Dizin okunamadı: boş kütüphane gösterme (defterler silinmiş sanılmasın), yeniden denet
+            if library.indexUnavailable {
+                LibraryUnavailableView { library.reloadIfUnavailable() }
+                    .zIndex(3)
+            }
         }
         .animation(Y.springSoft, value: openDoc)
         .onChange(of: openDoc) { docRelocked = false }
@@ -223,6 +229,8 @@ struct LibraryView: View {
             OnboardingView { guideAfterOnboarding = true }
         }
         .onAppear {
+            // Kütüphane okunamadıysa boş görünür: yeni kurulum sanılıp tanıtım açılmasın
+            guard !library.indexUnavailable else { return }
             if !onboardingSeen {
                 if library.notebooks.isEmpty {
                     // Yeni kurulum: tanıtım çıkar, yenilikler penceresi gerekmez
@@ -962,4 +970,24 @@ struct ActivityView: UIViewControllerRepresentable {
         UIActivityViewController(activityItems: items, applicationActivities: nil)
     }
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
+}
+
+/// Kütüphane dizini okunamadığında (ör. iPad yeniden başladıktan sonra kilidi açılmadan) boş kütüphane yerine
+/// gösterilir. Bu sırada hiçbir şey kaydedilmez; defterler yerinde durur.
+private struct LibraryUnavailableView: View {
+    let retry: () -> Void
+
+    var body: some View {
+        ZStack {
+            Y.bg.ignoresSafeArea()
+            ContentUnavailableView {
+                Label("Kütüphane şu an açılamıyor", systemImage: "lock.doc")
+            } description: {
+                Text("Defterlerin silinmedi. iPad'in kilidini yeni açtıysan biraz bekleyip tekrar dene. Sorun sürerse uygulamayı kapatıp yeniden aç.")
+            } actions: {
+                Button("Tekrar dene", action: retry)
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+    }
 }

@@ -40,6 +40,8 @@ final class NotebookStore: @unchecked Sendable {
 
     var indexURL: URL { root.appendingPathComponent("index.json") }
     var foldersURL: URL { root.appendingPathComponent("folders.json") }
+    /// Son tam okunan dizinin kopyası (yalnızca bu cihazda; yedeklenmez, eşitlenmez)
+    var previousIndexURL: URL { root.appendingPathComponent("index-onceki.json") }
     var notebooksDir: URL { root.appendingPathComponent("Defterler", isDirectory: true) }
     func dir(_ id: UUID) -> URL { notebooksDir.appendingPathComponent(id.uuidString, isDirectory: true) }
     func drawingURL(_ id: UUID, _ page: UUID) -> URL { dir(id).appendingPathComponent(page.uuidString + ".drawing") }
@@ -51,17 +53,14 @@ final class NotebookStore: @unchecked Sendable {
 
     // MARK: Dizin
 
-    /// Dizin dosyası yoksa nil döner. Dosya var ama okunamıyorsa ya da bazı defterler çözülemiyorsa
-    /// özgün dosya kenara kopyalanır (sonraki kayıt üstüne yazsa da kaybolmasın) ve okunabilenler döner.
-    func loadIndex() -> [Notebook]? {
+    /// Dizini okur (bkz. `IndexFile`). Dosya var ama okunamıyorsa `.unreadable` döner: çağıran boş kütüphane
+    /// sanıp üstüne yazmamalıdır. Bozuk ya da eksik çözülen dizin kenara kopyalanır; tam okunan dizinin kopyası
+    /// `index-onceki.json` olarak saklanır ve dizin bozulursa ondan açılır.
+    func loadIndex() -> IndexFile.Outcome<[Notebook]> {
         queue.sync {
-            guard let data = try? Data(contentsOf: indexURL) else { return nil }
-            guard let list = try? JSONDecoder().decode(LossyList<Notebook>.self, from: data) else {
-                keepAside(data)
-                return []
+            IndexFile.load(index: indexURL, previous: previousIndexURL, keepAside: keepAside) { data in
+                (try? JSONDecoder().decode(LossyList<Notebook>.self, from: data)).map { ($0.items, $0.skipped) }
             }
-            if list.skipped > 0 { keepAside(data) }
-            return list.items
         }
     }
 
@@ -101,9 +100,11 @@ final class NotebookStore: @unchecked Sendable {
 
     // MARK: Klasörler (kullanıcının defter grupları)
 
-    func loadFolders() -> [Folder] {
+    /// Klasör listesi. Dosya yoksa boş liste; dosya var ama okunamıyorsa nil (üstüne yazılmasın).
+    func loadFolders() -> [Folder]? {
         queue.sync {
-            guard let data = try? Data(contentsOf: foldersURL) else { return [] }
+            let data: Data
+            do { data = try Data(contentsOf: foldersURL) } catch { return IndexFile.isMissing(error) ? [] : nil }
             return (try? JSONDecoder().decode(LossyList<Folder>.self, from: data))?.items ?? []
         }
     }

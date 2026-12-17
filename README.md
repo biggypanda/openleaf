@@ -63,6 +63,12 @@ The backup engine has its own checks, which run on the Mac without Xcode's test 
 swiftc OpenLeaf/BackupEngine.swift Tests/BackupEngineCheck/main.swift -o /tmp/backup-check && /tmp/backup-check
 ```
 
+The library index loader (what happens when `index.json` is missing, damaged or locked) has its own check:
+
+```bash
+swiftc OpenLeaf/IndexFile.swift Tests/IndexFileCheck/main.swift -o /tmp/index-check && /tmp/index-check
+```
+
 The sync merge logic has its own check too:
 
 ```bash
@@ -118,6 +124,8 @@ build without iCloud (backup to a chosen folder still works).
 | `OpenLeaf-Info.plist` | PDF and ZIP document type registration |
 | `OpenLeaf.entitlements` | iCloud container for automatic backup |
 | `Tests/BackupEngineCheck/main.swift` | Checks for the backup engine (run on the Mac, see below) |
+| `OpenLeaf/IndexFile.swift` | Reads the library index without ever replacing it with an empty one |
+| `Tests/IndexFileCheck/main.swift` | Checks for the index loader (run on the Mac) |
 | `Tests/SyncCheck/main.swift` | Checks for the sync merge logic (run on the Mac) |
 | `Tests/SyncRecordsCheck/main.swift` | Checks for CloudKit record conversion (run on the Mac) |
 | `Tests/ZipReaderCheck/main.swift` | Checks for the ZIP reader |

@@ -338,17 +338,54 @@ final class Library {
 
     init(store: NotebookStore = NotebookStore()) {
         self.store = store
-        folders = store.loadFolders()
-        if let list = store.loadIndex() {
-            notebooks = list
-        } else if let migrated = LegacyMigration.migrate(into: store) {
-            notebooks = migrated
-            save()
-            notebooks.forEach { scheduleThumbnail($0.id, delay: 0.5) }
-        } else {
-            notebooks = []
-            save()
+        loadFromDisk()
+    }
+
+    /// Dizin dosyası var ama okunamadı (ör. iPad yeniden başladıktan sonra, kilidi açılmadan arka planda
+    /// başlatıldık ya da bir okuma hatası oldu). Bu sürece kütüphane boş görünür ve diske hiçbir şey yazılmaz;
+    /// yoksa boş liste gerçek dizinin üstüne yazılırdı. Eşitleme ve yedek de bekler. `reloadIfUnavailable` yeniden dener.
+    private(set) var indexUnavailable = false
+
+    private func loadFromDisk() {
+        guard let loadedFolders = store.loadFolders() else {
+            indexUnavailable = true
+            return
         }
+        switch store.loadIndex() {
+        case .loaded(let list):
+            notebooks = list
+        case .unreadable:
+            indexUnavailable = true
+            return
+        case .missing:
+            if let migrated = LegacyMigration.migrate(into: store) {
+                notebooks = migrated
+                folders = loadedFolders
+                indexUnavailable = false
+                save()
+                notebooks.forEach { scheduleThumbnail($0.id, delay: 0.5) }
+                return
+            }
+            notebooks = []
+            folders = loadedFolders
+            indexUnavailable = false
+            save()
+            return
+        case .corrupt:
+            // Bozuk dizin kenara alındı ve sağlam kopyası yok; defter klasörleri diskte duruyor
+            notebooks = []
+        }
+        folders = loadedFolders
+        indexUnavailable = false
+    }
+
+    /// Dizin okunamadıysa yeniden dener (cihazın kilidi açılınca ve uygulama öne gelince çağrılır).
+    /// Okunursa `true` döner; o zaman eşitleme ve yedek başlatılabilir.
+    @discardableResult
+    func reloadIfUnavailable() -> Bool {
+        guard indexUnavailable else { return false }
+        loadFromDisk()
+        return !indexUnavailable
     }
 
     // MARK: Liste
@@ -446,6 +483,7 @@ final class Library {
     }
 
     func saveFolders() {
+        guard !indexUnavailable else { return }
         store.writeFolders(folders)
         onChange?()
         notifySync()
@@ -635,6 +673,8 @@ final class Library {
     // MARK: Kayıt
 
     func save() {
+        // Dizin okunamadıysa bellekteki boş liste gerçek dizinin üstüne yazılmasın
+        guard !indexUnavailable else { return }
         store.writeIndex(notebooks)
         onChange?()
         notifySync()

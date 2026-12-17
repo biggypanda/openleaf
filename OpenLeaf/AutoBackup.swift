@@ -400,7 +400,8 @@ final class AutoBackup {
     }
 
     func backUpNow(inBackground: Bool = false) {
-        guard enabled else { return }
+        // Kütüphane dizini okunamadıysa yedeklenecek doğru bir hâl yok
+        guard enabled, !library.indexUnavailable else { return }
         if running {
             again = true
             return

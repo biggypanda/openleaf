@@ -76,7 +76,8 @@ final class SyncController {
 
     /// Uygulama açılışında: eşitleme açık bırakıldıysa başlatır
     func startIfEnabled() {
-        if state.enabled { start() }
+        // Kütüphane dizini okunamadıysa boş görünen kütüphane buluta silme gibi gitmesin
+        if state.enabled, !library.indexUnavailable { start() }
     }
 
     func setEnabled(_ on: Bool) {

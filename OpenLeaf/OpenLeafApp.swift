@@ -47,6 +47,17 @@ struct OpenLeafApp: App {
                 // Başka uygulamadan gelen PDF yeni pencere açmasın, açık pencerede içe aktarılsın
                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
                 .modifier(WriteFailureAlert())
+                // Dizin okunamadıysa (ör. kilit açılmadan başlatıldık) cihazın kilidi açılınca yeniden dene
+                .onReceive(NotificationCenter.default.publisher(
+                    for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
+                    library.reloadIfUnavailable()
+                }
+                // Dizin sonradan okununca bekleyen eşitleme ve yedek başlasın
+                .onChange(of: library.indexUnavailable) { _, unavailable in
+                    guard !unavailable else { return }
+                    sync.startIfEnabled()
+                    backup.refresh(thenBackUp: true)
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -60,6 +71,7 @@ struct OpenLeafApp: App {
                 })
                 WidgetSnapshotWriter.write(library)
             case .active:
+                library.reloadIfUnavailable()
                 // iCloud oturumu bu arada açılmış ya da kapanmış olabilir
                 backup.refresh()
             default:
