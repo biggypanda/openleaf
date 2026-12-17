@@ -2,6 +2,7 @@ import SwiftUI
 import PencilKit
 import PDFKit
 import PhotosUI
+import UniformTypeIdentifiers
 
 enum ToolKind: String, CaseIterable {
     case pen, highlighter, tape, eraser, lasso
@@ -943,7 +944,13 @@ struct DocumentView: View {
             if text.isEmpty {
                 textNotice = String(localized: "Okunacak el yazısı bulunamadı")
             } else {
-                UIPasteboard.general.string = text
+                if library.notebooks.first(where: { $0.id == id })?.locked == true {
+                    // Kilitli defterin metni diğer cihazlara (Evrensel Pano) gitmesin ve panoda kalıcı durmasın
+                    UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]],
+                                                  options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+                } else {
+                    UIPasteboard.general.string = text
+                }
                 textNotice = String(localized: "Metin kopyalandı")
             }
             let shown = textNotice
