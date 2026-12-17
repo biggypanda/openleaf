@@ -524,8 +524,10 @@ final class AutoBackup {
         }
         result.added = library.addMissing(ready, folders: folders)
         if result.failed > 0, result.added == 0 { throw BackupError.unreadable }
-        // Geri yükleyen kişi yedeği kullanıyor demektir: bu cihaz da yedeklenmeye başlasın
-        if enabled { backUpNow() } else { setEnabled(true) }
+        // Geri yükleyen kişi yedeği kullanıyor demektir: bu cihaz da yedeklenmeye başlasın. Yer bir klasörse ve
+        // kilitli defter varsa kendiliğinden açılmaz: kilitli defterleri klasöre yazmak kilidi açmayı ister (AutoBackupView)
+        if enabled { backUpNow() }
+        else if destination == .icloud || !library.notebooks.contains(where: \.locked) { setEnabled(true) }
         return result
     }
 
