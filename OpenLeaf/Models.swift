@@ -1,5 +1,6 @@
 import SwiftUI
 import Observation
+import PencilKit
 
 enum CoverStyle: String, Codable, CaseIterable, Identifiable {
     case ketenYesil, keten, ketenLacivert, deri, kraft, tas, kagit, bordo
@@ -311,6 +312,9 @@ final class Library {
     /// El yazısı dizini güncellenince artar; açık arama sonuçları yenilensin
     var inkIndexVersion = 0
     @ObservationIgnored private var thumbWork: [UUID: DispatchWorkItem] = [:]
+    /// Mürekkep dosyası var ama okunamamış ya da çözülememiş sayfalar (anahtar: `key(defter, sayfa)`).
+    /// Bu sayfalara ilk kayıtta asıl dosya kenara taşınır; böylece yeni çizgiler eski mürekkebi silmez.
+    @ObservationIgnored var damagedInk: Set<String> = []
     /// Kütüphanede kalıcı bir değişiklik olunca çağrılır (otomatik yedek bunu dinler)
     @ObservationIgnored var onChange: (() -> Void)?
     /// İCloud eşitleme açıkken atanır; yerel değişiklikler kaydedilince fark kümesiyle çağrılır.
@@ -546,7 +550,17 @@ final class Library {
     func drawing(_ id: UUID, _ page: UUID) -> Data {
         let k = key(id, page)
         if let d = drawingCache.get(k) { return d }
-        let d = store.readDrawing(id, page)
+        guard let d = store.readDrawingIfReadable(id, page) else {
+            // Dosya var ama okunamadı: sayfa boş görünür, ilk kayıtta asıl dosya kenara alınır
+            damagedInk.insert(k)
+            return Data()
+        }
+        if !d.isEmpty, (try? PKDrawing(data: d)) == nil {
+            // Çözülemeyen mürekkep (bozuk ya da daha yeni bir sürümden): ilk kayıtta asıl dosya kenara alınır
+            damagedInk.insert(k)
+            return Data()
+        }
+        damagedInk.remove(k)
         drawingCache.fill(k, d)
         return d
     }
@@ -559,7 +573,16 @@ final class Library {
     func saveDrawing(_ id: UUID, _ page: UUID, _ data: Data) {
         // Silinmiş bir sayfanın gecikmeli kaydı dosyayı geri yaratmasın
         guard let nb = notebooks.first(where: { $0.id == id }), nb.pages.contains(where: { $0.id == page }) else { return }
-        drawingCache.set(key(id, page), data)
+        let k = key(id, page)
+        if damagedInk.contains(k) {
+            // Sayfanın asıl mürekkebi okunamamıştı: üstüne yazmadan önce kenara al, alınamazsa hiç yazma
+            guard store.keepDrawingAside(id, page) else {
+                NotificationCenter.default.post(name: NotebookStore.writeFailed, object: nil)
+                return
+            }
+            damagedInk.remove(k)
+        }
+        drawingCache.set(k, data)
         store.writeDrawing(id, page, data)
         update(id) { $0.modified = Date() }
         scheduleThumbnail(id)

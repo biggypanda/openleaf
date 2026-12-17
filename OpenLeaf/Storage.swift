@@ -141,8 +141,36 @@ final class NotebookStore: @unchecked Sendable {
     // MARK: Sayfalar
 
     func readDrawing(_ id: UUID, _ page: UUID) -> Data {
+        readDrawingIfReadable(id, page) ?? Data()
+    }
+
+    /// Sayfanın mürekkebi. Dosya yoksa boş veri (henüz çizilmemiş sayfa); dosya var ama okunamıyorsa nil.
+    func readDrawingIfReadable(_ id: UUID, _ page: UUID) -> Data? {
         let url = drawingURL(id, page)
-        return queue.sync { (try? Data(contentsOf: url)) ?? Data() }
+        return queue.sync {
+            do { return try Data(contentsOf: url) } catch { return IndexFile.isMissing(error) ? Data() : nil }
+        }
+    }
+
+    /// Okunamayan ya da çözülemeyen mürekkep dosyasını, üstüne yazılmadan önce kenara taşır:
+    /// `<sayfa>.drawing.okunamadi-<zaman>`. Bekleyen yazmalardan sonra, eşzamanlı çalışır.
+    /// Dosya yoksa ya da taşındıysa `true`; taşınamadıysa `false` (o zaman üstüne yazılmamalı).
+    func keepDrawingAside(_ id: UUID, _ page: UUID) -> Bool {
+        let url = drawingURL(id, page)
+        return queue.sync {
+            guard fm.fileExists(atPath: url.path) else { return true }
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = "yyyyMMdd-HHmmss"
+            let aside = url.deletingLastPathComponent()
+                .appendingPathComponent("\(page.uuidString).drawing.okunamadi-\(f.string(from: Date()))")
+            do {
+                try fm.moveItem(at: url, to: aside)
+                return true
+            } catch {
+                return false
+            }
+        }
     }
 
     func writeDrawing(_ id: UUID, _ page: UUID, _ data: Data) {
