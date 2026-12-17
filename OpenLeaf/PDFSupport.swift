@@ -8,7 +8,15 @@ import UniformTypeIdentifiers
 extension Library {
     enum ImportError: LocalizedError {
         case unreadable
-        var errorDescription: String? { String(localized: "Bu dosya açılamadı. Bozuk ya da parola korumalı bir PDF olabilir.") }
+        /// Defterin kendi PDF'i açılamadı (ör. iCloud'dan henüz inmedi ya da bozuk): üstüne yazılmaz
+        case notebookPDFUnavailable
+        var errorDescription: String? {
+            switch self {
+            case .unreadable: String(localized: "Bu dosya açılamadı. Bozuk ya da parola korumalı bir PDF olabilir.")
+            case .notebookPDFUnavailable:
+                String(localized: "Defterin PDF'i şu an açılamıyor; iCloud'dan hâlâ iniyor olabilir. Defter değiştirilmedi. Biraz sonra tekrar dene.")
+            }
+        }
     }
 
     /// PDF'i yeni defterin klasörüne kopyalar, her sayfası için bir not sayfası açar
@@ -78,7 +86,19 @@ extension Library {
 
     /// Başka bir PDF'in sayfalarını defterin PDF dosyasının sonuna yazar; deftere sayfa eklemez.
     /// İlk eklenen sayfanın PDF'teki sırasını ve eklenen sayfa sayısını döndürür (defter yoksa nil).
+    /// Aynı defterin PDF'ine eklemeler sırayla yapılır: ikisi aynı anda aynı dosyayı okuyup yazarsa
+    /// biri diğerinin sayfalarını silerdi.
     func appendPDF(_ id: UUID, from source: URL) async throws -> (base: Int, count: Int)? {
+        let previous = pdfAppendTail[id]
+        let work = Task { () async throws -> (base: Int, count: Int)? in
+            await previous?.value
+            return try await self.appendPDFNow(id, from: source)
+        }
+        pdfAppendTail[id] = Task { _ = try? await work.value }
+        return try await work.value
+    }
+
+    private func appendPDFNow(_ id: UUID, from source: URL) async throws -> (base: Int, count: Int)? {
         guard let nb = notebooks.first(where: { $0.id == id }) else { return nil }
         let dest = store.pdfURL(id)
         let hasPDF = nb.pdfFile != nil
@@ -88,7 +108,17 @@ extension Library {
             guard let incoming = PDFDocument(url: source), !incoming.isLocked, incoming.pageCount > 0 else {
                 throw ImportError.unreadable
             }
-            let merged = (hasPDF ? PDFDocument(url: dest) : nil) ?? PDFDocument()
+            // Defterin PDF'i var ama açılamıyorsa boş belgeyle başlama: eski sayfalar yeni PDF'in
+            // sayfalarını gösterir ve asıl dosyanın üstüne yazılırdı
+            let merged: PDFDocument
+            if hasPDF {
+                guard let existing = PDFDocument(url: dest), !existing.isLocked else {
+                    throw ImportError.notebookPDFUnavailable
+                }
+                merged = existing
+            } else {
+                merged = PDFDocument()
+            }
             let base = merged.pageCount
             var copied: [(source: PDFPage, copy: PDFPage)] = []
             for i in 0..<incoming.pageCount {
@@ -103,8 +133,8 @@ extension Library {
             // Önce yan dosyaya yaz, sonra yerine koy: yarıda kalırsa eski PDF bozulmaz
             let fm = FileManager.default
             try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
-            let temp = dest.deletingLastPathComponent().appendingPathComponent("source-yeni.pdf")
-            try? fm.removeItem(at: temp)
+            let temp = dest.deletingLastPathComponent().appendingPathComponent("source-yeni-\(UUID().uuidString).pdf")
+            defer { try? fm.removeItem(at: temp) }
             guard merged.write(to: temp) else { throw ImportError.unreadable }
             if fm.fileExists(atPath: dest.path) {
                 _ = try fm.replaceItemAt(dest, withItemAt: temp)

@@ -312,6 +312,8 @@ final class Library {
     /// El yazısı dizini güncellenince artar; açık arama sonuçları yenilensin
     var inkIndexVersion = 0
     @ObservationIgnored private var thumbWork: [UUID: DispatchWorkItem] = [:]
+    /// Defter başına süren son PDF ekleme işi (PDFSupport.swift: eklemeler sırayla yapılır)
+    @ObservationIgnored var pdfAppendTail: [UUID: Task<Void, Never>] = [:]
     /// Mürekkep dosyası var ama okunamamış ya da çözülememiş sayfalar (anahtar: `key(defter, sayfa)`).
     /// Bu sayfalara ilk kayıtta asıl dosya kenara taşınır; böylece yeni çizgiler eski mürekkebi silmez.
     @ObservationIgnored var damagedInk: Set<String> = []

@@ -24680,6 +24680,52 @@
           }
         }
       }
+    },
+    "Defterin PDF'i şu an açılamıyor; iCloud'dan hâlâ iniyor olabilir. Defter değiştirilmedi. Biraz sonra tekrar dene.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das PDF dieses Notizbuchs lässt sich gerade nicht öffnen. Es wird vielleicht noch aus iCloud geladen. Das Notizbuch wurde nicht verändert. Versuch es gleich noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The notebook's PDF can't be opened right now. It may still be downloading from iCloud. The notebook wasn't changed. Try again in a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede abrir el PDF del cuaderno ahora. Puede que aún se esté descargando de iCloud. El cuaderno no ha cambiado. Vuelve a intentarlo en un momento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le PDF du carnet ne peut pas être ouvert pour le moment. Il est peut-être encore en cours de téléchargement depuis iCloud. Le carnet n'a pas été modifié. Réessaie dans un instant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento non è possibile aprire il PDF del quaderno. Potrebbe essere ancora in download da iCloud. Il quaderno non è stato modificato. Riprova tra poco."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir o PDF do caderno agora. Ele ainda pode estar sendo baixado do iCloud. O caderno não foi alterado. Tente de novo em instantes."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defterin PDF'i şu an açılamıyor; iCloud'dan hâlâ iniyor olabilir. Defter değiştirilmedi. Biraz sonra tekrar dene."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
