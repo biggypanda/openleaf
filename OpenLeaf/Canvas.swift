@@ -1,6 +1,7 @@
 import SwiftUI
 import PencilKit
 import PDFKit
+import os
 
 // MARK: - Kâğıt deseni (önizleme ve sayfa altlığı aynı kodu kullanır)
 
@@ -124,6 +125,24 @@ final class PaperUIView: UIView {
             }
         }
     }
+    /// Defterde bu sayfanın hemen öncesindeki ve sonrasındaki sayfaların PDF sayfaları (boş sayfalar yok).
+    /// Önceden bunlar çizilir: defter sırası PDF dosyasındaki sıradan farklı olabilir (ortaya eklenen PDF,
+    /// taşınan sayfa, şablon sayfaları). `nil`: bilinmiyor, PDF dosyasındaki komşular kullanılır.
+    var neighbors: [PDFPage]? = nil {
+        didSet {
+            let old = oldValue ?? [], new = neighbors ?? []
+            guard (oldValue == nil) != (neighbors == nil) || old.count != new.count
+                    || zip(new, old).contains(where: { $0 !== $1 }) else { return }
+            // Bir sonraki turda: sayfa değişiyorsa açık sayfanın net çizimi sıraya komşulardan önce girsin
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.prefetchNeighbors(pixels: self.pixelSize)
+            }
+        }
+    }
+    /// Sayfa değişirken hazır bitmap yoksa önizleme yerine tam çözünürlük hemen çizilsin. Geri kıvrılma,
+    /// yeni sayfanın durağan bir görüntüsünü alıp onu canlandırır; önizleme alınırsa animasyon bulanık kalır.
+    var sharpOnMiss = false
     /// Tuvalin yakınlık oranı; 1'den büyükse PDF vektör döşemelerle de çizilir
     var zoom: CGFloat = 1 { didSet { if zoom != oldValue { updateDetail() } } }
 
@@ -233,24 +252,39 @@ final class PaperUIView: UIView {
     private func store(_ page: PDFPage, _ pixels: CGSize, _ image: CGImage) {
         cache.removeAll { $0.page === page }
         cache.append(Rendered(page: page, pixels: pixels, image: image))
-        // Açık sayfayı hiç atma; en eski komşudan başla
-        while cache.count > Self.cacheLimit,
-              let i = cache.firstIndex(where: { $0.page !== pdfPage }) {
-            cache.remove(at: i)
+        // Önce boyutu eskimiş, sonra açık sayfa ve komşuları dışındaki en eski kayıtlar atılır;
+        // açık sayfa hiç atılmaz
+        let keep = [pdfPage].compactMap { $0 } + (neighbors ?? [])
+        while cache.count > Self.cacheLimit {
+            if let i = cache.firstIndex(where: { $0.pixels != pixels && $0.page !== pdfPage })
+                ?? cache.firstIndex(where: { r in !keep.contains { $0 === r.page } })
+                ?? cache.firstIndex(where: { $0.page !== pdfPage }) {
+                cache.remove(at: i)
+            } else { break }
         }
     }
 
     private static func render(_ page: PDFPage, pixels: CGSize) -> CGImage? {
-        PDFRender.image(page, size: pixels, scale: 1).cgImage
+        let span = perf.beginInterval("PDF.render", id: perf.makeSignpostID(),
+                                      "\(Thread.isMainThread ? "main" : "bg", privacy: .public) \(Int(pixels.width))x\(Int(pixels.height))")
+        defer { perf.endInterval("PDF.render", span) }
+        return PDFRender.image(page, size: pixels, scale: 1).cgImage
     }
 
-    /// Açık PDF sayfasının bitmap'ini gösterir. `waitIfMissing` ise (sayfa değişti) hazır değilse hemen çizer:
-    /// sayfa çevirme animasyonu yarım döşemeyle değil, net sayfayla başlasın.
+    /// Hazır değilken sayfa çevrilince ana iş parçacığında çizilen önizlemenin tam boyuta oranı.
+    /// Piksel sayısı ~1/11; tam çözünürlük arka planda gelir.
+    private static let previewFactor: CGFloat = 0.3
+
+    /// Açık PDF sayfasının bitmap'ini gösterir. `waitIfMissing` ise (sayfa değişti) hazır değilse hemen
+    /// düşük çözünürlüklü bir önizleme çizer: sayfa çevirme animasyonu boş ya da eski sayfayla başlamasın,
+    /// ama ana iş parçacığı tam çözünürlüklü çizimi de beklemesin. Net hali arka planda çizilip yerine konur.
     private func showPDFImage(waitIfMissing: Bool) {
         guard let page = pdfPage, bounds.width > 0, bounds.height > 0 else {
             imageLayer.contents = nil
             imageLayer.isHidden = true
             updateDetail()
+            // Boş sayfadan sonraki PDF sayfası da hazır olsun
+            if bounds.width > 0, bounds.height > 0 { prefetchNeighbors(pixels: pixelSize) }
             return
         }
         let pixels = pixelSize
@@ -258,18 +292,21 @@ final class PaperUIView: UIView {
         CATransaction.setDisableActions(true)
         if let image = cached(page, pixels) {
             imageLayer.contents = image
-        } else if waitIfMissing, let image = Self.render(page, pixels: pixels) {
+        } else if waitIfMissing, sharpOnMiss, let image = Self.render(page, pixels: pixels) {
             store(page, pixels, image)
             imageLayer.contents = image
+        } else if waitIfMissing {
+            let small = CGSize(width: max(1, (pixels.width * Self.previewFactor).rounded()),
+                               height: max(1, (pixels.height * Self.previewFactor).rounded()))
+            imageLayer.contents = Self.render(page, pixels: small)
+            renderInBackground(page, pixels: pixels)
         } else {
-            // Eski bitmap (başka sayfanınsa) yanlış sayfa göstermesin
-            if waitIfMissing { imageLayer.contents = nil }
             renderInBackground(page, pixels: pixels)
         }
         imageLayer.isHidden = false
         CATransaction.commit()
         updateDetail()
-        prefetchNeighbors(of: page, pixels: pixels)
+        prefetchNeighbors(pixels: pixels)
     }
 
     private func renderInBackground(_ page: PDFPage, pixels: CGSize) {
@@ -298,11 +335,14 @@ final class PaperUIView: UIView {
         }
     }
 
-    private func prefetchNeighbors(of page: PDFPage, pixels: CGSize) {
-        guard let doc = page.document else { return }
-        let i = doc.index(for: page)
-        for j in [i + 1, i - 1] where j >= 0 && j < doc.pageCount {
-            guard let next = doc.page(at: j), cached(next, pixels) == nil else { continue }
+    private func prefetchNeighbors(pixels: CGSize) {
+        guard pixels.width > 0, pixels.height > 0 else { return }
+        var pages = neighbors ?? []
+        if neighbors == nil, let page = pdfPage, let doc = page.document {
+            let i = doc.index(for: page)
+            pages = [i + 1, i - 1].filter { $0 >= 0 && $0 < doc.pageCount }.compactMap { doc.page(at: $0) }
+        }
+        for next in pages where next !== pdfPage && cached(next, pixels) == nil {
             renderInBackground(next, pixels: pixels)
         }
     }
@@ -1278,6 +1318,8 @@ struct CanvasRepresentable: UIViewRepresentable {
     var verticalPaging = false
     var hasNextPage = false
     var hasPreviousPage = false
+    /// Defterde önceki ve sonraki sayfanın PDF sayfaları; önceden çizilir (bkz. `PaperUIView.neighbors`)
+    var neighborPDFPages: [PDFPage]? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -1298,6 +1340,7 @@ struct CanvasRepresentable: UIViewRepresentable {
     func makeUIView(context: Context) -> OpenLeafCanvas {
         let c = OpenLeafCanvas()
         c.style = paper
+        c.paper.neighbors = neighborPDFPages
         c.paper.pdfPage = pdfPage
         c.isWhiteboard = isWhiteboard
         // PDF'ler beyaz kâğıttır: koyu temada mürekkep tersine dönüp kaybolmasın
@@ -1446,6 +1489,7 @@ struct CanvasRepresentable: UIViewRepresentable {
                 c.style = paper
                 c.paper.style = paper
             }
+            c.paper.neighbors = neighborPDFPages
             if c.paper.pdfPage !== pdfPage {
                 c.paper.pdfPage = pdfPage
                 c.overrideUserInterfaceStyle = isPDF || pdfPage != nil ? .light : .unspecified
@@ -1464,13 +1508,19 @@ struct CanvasRepresentable: UIViewRepresentable {
         coord.itemsSeen = remoteItemsVersion
         coord.itemsAsked = remoteItemsVersion
         let newData = data, newNotes = notes, newImages = images, newTapes = tapes, newPDF = pdfPage, pid = pageID
+        let newNeighbors = neighborPDFPages
         let lightOnly = isPDF || newPDF != nil
         let vertical = verticalPaging, fwd = turnForward
         let swap = {
             coord.pageID = pid
             // Yeni sayfa sayfaya sığar halde açılsın
             c.setZoomScale(1, animated: false)
+            // Komşular önce: yeni sayfa gösterilirken önbellekten atılacaklar doğru seçilsin
+            // (komşuların çizimi bir sonraki turda sıraya girer, açık sayfanınkinden sonra)
+            c.paper.neighbors = newNeighbors
+            c.paper.sharpOnMiss = !vertical && !fwd
             c.paper.pdfPage = newPDF
+            c.paper.sharpOnMiss = false
             c.overrideUserInterfaceStyle = lightOnly ? .light : .unspecified
             coord.suppress = true
             c.load(newData)

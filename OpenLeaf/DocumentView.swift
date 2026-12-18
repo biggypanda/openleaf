@@ -715,6 +715,11 @@ struct DocumentView: View {
     private func canvas(_ nb: Notebook, page p: Int) -> CanvasRepresentable {
         let pageID = nb.pages[p].id
         let pdf: PDFPage? = nb.pages[p].pdfPage.flatMap { pdfDoc?.page(at: $0) }
+        // Defterdeki sonraki ve önceki sayfanın PDF sayfası (sıra PDF dosyasındakinden farklı olabilir)
+        let neighborPDF: [PDFPage] = [p + 1, p - 1].compactMap { i in
+            guard nb.pages.indices.contains(i), let n = nb.pages[i].pdfPage else { return nil }
+            return pdfDoc?.page(at: n)
+        }
         let cursor: CGFloat? = tool == .eraser && eraser.mode == .kismi ? eraser.width : nil
         let swipe: ((Int) -> Void)? = nb.isPaged ? { step in go(p + step, nb) } : nil
         let notebookID = id
@@ -775,7 +780,8 @@ struct DocumentView: View {
             onPageGoneSave: { pid, data in savePageGone(notebookID, pid, data) },
             verticalPaging: verticalPaging && nb.isPaged,
             hasNextPage: p < nb.pages.count - 1,
-            hasPreviousPage: p > 0
+            hasPreviousPage: p > 0,
+            neighborPDFPages: neighborPDF
         )
     }
 
