@@ -388,6 +388,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; text-wrap: balance; }
 }
 .tape-1 { background-color: var(--tape-y); } .tape-2 { background-color: var(--tape-g); } .tape-3 { background-color: var(--tape-p); }
 .tape-4 { background-color: var(--tape-b); } .tape-5 { background-color: var(--tape-y); } .tape-6 { background-color: var(--tape-g); }
+.tape-7 { background-color: var(--tape-p); }
 .tape:hover { transform: rotate(-1.2deg) translateY(-2px); }
 .tape:active { transform: rotate(-2deg) translateY(-3px) scale(.99); }
 .tape:focus-visible { outline-offset: 4px; }

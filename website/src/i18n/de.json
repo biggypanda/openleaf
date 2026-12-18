@@ -1,9 +1,10 @@
 {
   "meta": {
     "title": "OpenLeaf: kostenlose Notizen mit der Hand fürs iPad",
-    "description": "Die Notiz-App für Schule und Studium auf dem iPad. Schreib mit dem Apple Pencil, arbeite direkt in PDFs, kleb Antworten ab und frag dich selbst ab. Ohne Werbung, ohne Abo, ohne Konto.",
+    "description": "Die Notiz-App für Schule und Studium auf dem iPad. Schreib mit dem Apple Pencil, arbeite direkt in PDFs, kleb Antworten ab und frag dich selbst ab. Gleicht sich über deine eigene iCloud zwischen deinen iPads ab. Ohne Werbung, ohne Abo, ohne Konto.",
     "og_title": "OpenLeaf: kostenlose Notizen mit der Hand fürs iPad",
-    "og_description": "Schreib mit dem Apple Pencil, arbeite direkt in deinen PDFs und sortier alles in Ordner. Ohne Werbung, ohne Abo, ohne Konto."
+    "og_description": "Schreib mit dem Apple Pencil, arbeite direkt in deinen PDFs und sortier alles in Ordner. Ohne Werbung, ohne Abo, ohne Konto.",
+    "og_image_alt": "OpenLeaf: kostenlose Notizen mit der Hand fürs iPad. Eine linierte Heftseite mit den Worten „Dein Heft fürs iPad. Wirklich kostenlos.“ und aufgefächerten Heftumschlägen."
   },
   "ui": {
     "skip": "Zum Inhalt springen",
@@ -113,7 +114,7 @@
       {
         "id": "paper",
         "title": "Das passende Papier für jedes Fach",
-        "text": "Liniert, kariert, gepunktet, blanko und Cornell. Dazu Millimeterpapier, Notenlinien, Wochenplan, Stundenplan, Themenliste und eine Vorlage zum Auswerten von Probeklausuren. In A4, A5 oder Letter, mit acht Umschlägen zur Auswahl.",
+        "text": "Liniert, kariert, gepunktet, blanko, Cornell und Seyès. Dazu Millimeterpapier, Notenlinien, Wochenplan, Stundenplan, Themenliste und eine Vorlage zum Auswerten von Probeklausuren. In A4, A5 oder Letter, mit acht Umschlägen zur Auswahl.",
         "margin": "Cornell für die Vorlesung"
       },
       {
@@ -134,7 +135,10 @@
       "Lineal für gerade Linien",
       "Schnellmenü per Drücken auf den Apple Pencil Pro",
       "Helles und dunkles Design",
-      "Suche in Titeln und im Text deiner PDFs"
+      "Abgleich zwischen deinen iPads über deine eigene iCloud",
+      "Hefte sperren, mit Face ID oder eigener PIN",
+      "Seiten seitlich oder nach oben und unten blättern",
+      "Suche in Titeln, im Text deiner PDFs und in deiner Handschrift"
     ]
   },
   "quiz": {
@@ -158,13 +162,18 @@
       },
       {
         "q": "Wo liegen meine Notizen?",
-        "a": "Auf deinem iPad. Wenn du das automatische Backup einschaltest, landet eine Kopie zusätzlich in deiner eigenen iCloud oder in einem Ordner deiner Wahl, etwa bei Google Drive oder Dropbox. Einen OpenLeaf-Server gibt es nicht.",
+        "a": "Auf deinem iPad. Wenn du den Abgleich oder das automatische Backup einschaltest, landet eine Kopie zusätzlich in deiner eigenen iCloud. Backups kannst du auch in einem Ordner deiner Wahl ablegen, etwa bei Google Drive oder Dropbox. Einen OpenLeaf-Server gibt es nicht.",
         "soon": ""
       },
       {
         "q": "Geht das auch auf zwei iPads?",
-        "a": "Der Abgleich zwischen deinen iPads über deine eigene iCloud ist in Arbeit. Bis dahin bringst du deine Hefte per Backup und Wiederherstellen aufs andere iPad.",
-        "soon": "yes"
+        "a": "Ja. Schalte auf jedem iPad mit deiner iCloud im Menü „Zwischen iPads synchronisieren“ ein, dann bleiben deine Hefte auf allen gleich. Alles läuft über deine eigene iCloud, nicht über einen OpenLeaf-Server.",
+        "soon": ""
+      },
+      {
+        "q": "Kann ich ein Heft privat halten?",
+        "a": "Ja. Halte ein Heft gedrückt und wähle „Notizbuch sperren“. Seine Seiten öffnen sich dann nur mit Face ID, Touch ID oder deinem iPad-Code. Wenn du lieber einen eigenen Code willst, schalte „OpenLeaf-PIN verwenden“ ein und leg eine 6-stellige PIN fest; Sperren öffnen sich dann nur noch mit dieser PIN. Die Sperre verbirgt das Heft in OpenLeaf. Die Dateien werden nicht verschlüsselt, und gesperrte Hefte kommen trotzdem ins Backup und in den Abgleich.",
+        "soon": ""
       },
       {
         "q": "Wieso ist das kostenlos?",
@@ -204,16 +213,20 @@
       "title": "Datenschutzerklärung · OpenLeaf",
       "description": "OpenLeaf erhebt keine personenbezogenen Daten. Deine Notizen bleiben auf deinem iPad und, wenn du willst, in deiner eigenen iCloud.",
       "og_title": "OpenLeaf Datenschutzerklärung",
-      "og_description": "OpenLeaf erhebt keine personenbezogenen Daten."
+      "og_description": "OpenLeaf erhebt keine personenbezogenen Daten.",
+      "og_image_alt": "OpenLeaf: kostenlose Notizen mit der Hand fürs iPad. Eine linierte Heftseite mit den Worten „Dein Heft fürs iPad. Wirklich kostenlos.“ und aufgefächerten Heftumschlägen."
     },
     "heading": "Datenschutzerklärung",
-    "updated": "Zuletzt aktualisiert: 23. November 2026",
+    "updated": "Zuletzt aktualisiert: 18. Dezember 2026",
     "intro": "OpenLeaf erhebt, speichert und teilt keine personenbezogenen Daten. Der Entwickler betreibt keinen Server und kann deine Notizen nicht sehen.",
     "points": [
       "Deine Hefte, Notizen, Zeichnungen und Bilder werden auf deinem Gerät gespeichert.",
       "Das automatische Backup ist anfangs ausgeschaltet. Wenn du es einschaltest, werden deine Hefte dort gesichert, wo du es festlegst: in deinem eigenen iCloud-Konto oder in einem Ordner, den du in der Dateien-App auswählst (zum Beispiel ein Ordner von Google Drive, Dropbox oder OneDrive). Das Backup bleibt in deinem eigenen Konto; der Entwickler hat keinen Zugriff darauf. Die Übertragung zu iCloud oder zum gewählten Dienst übernimmt Apple bzw. die App dieses Dienstes, und dafür gelten deren Datenschutzbestimmungen. Du kannst das automatische Backup jederzeit ausschalten.",
-      "Der Abgleich zwischen iPads kommt mit einem späteren Update. Er ist dann anfangs ausgeschaltet. Wenn du ihn einschaltest, gehen deine Notizen nur in die private CloudKit-Datenbank deines eigenen iCloud-Kontos; der Entwickler hat keinen Zugriff darauf, und du kannst ihn jederzeit ausschalten.",
-      "Die App hat keine Konten, keine Werbung, keine Analyse- und keine Tracking-Werkzeuge. Solange du das automatische Backup nicht einschaltest, sendet die App keine Daten ins Internet.",
+      "Der Abgleich zwischen iPads ist anfangs ausgeschaltet. Wenn du ihn einschaltest, gehen deine Notizen nur in die private CloudKit-Datenbank deines eigenen iCloud-Kontos; der Entwickler hat keinen Zugriff darauf. Du kannst den Abgleich jederzeit ausschalten.",
+      "Die App hat keine Konten, keine Werbung, keine Analyse- und keine Tracking-Werkzeuge. Solange du weder das automatische Backup noch den Abgleich zwischen iPads einschaltest, sendet die App keine Daten ins Internet.",
+      "Die Suche in der Handschrift liest deine Schrift auf deinem iPad. Dafür wird nichts irgendwohin gesendet.",
+      "Wenn du eine OpenLeaf-PIN festlegst, wird nur ein schwer umkehrbarer Hash davon im Schlüsselbund dieses iPads gespeichert. Er ist nicht Teil der OpenLeaf-Backups, wird nicht über den iCloud-Schlüsselbund abgeglichen und kann nicht auf ein anderes Gerät übertragen werden.",
+      "Eine Notizbuchsperre verbirgt das Heft in der App; die Dateien werden nicht verschlüsselt. Gesperrte Hefte kommen trotzdem ins Backup und in den Abgleich.",
       "Die Kamera wird nur benutzt, wenn du ein Foto auf eine Seite setzen möchtest; das Foto wird nur in deinem Heft auf deinem Gerät gespeichert.",
       "Manuelle Backup-Dateien erstellst du selbst und speicherst sie, wo du möchtest."
     ],

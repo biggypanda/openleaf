@@ -1,9 +1,10 @@
 {
   "meta": {
     "title": "OpenLeaf: free handwriting notes for iPad",
-    "description": "A handwriting note app for students on iPad. Write with Apple Pencil, mark up PDFs, hide answers under tape and quiz yourself. No ads, no subscription, no account.",
+    "description": "A handwriting note app for students on iPad. Write with Apple Pencil, mark up PDFs, hide answers under tape and quiz yourself. Syncs between your iPads through your own iCloud. No ads, no subscription, no account.",
     "og_title": "OpenLeaf: free handwriting notes for iPad",
-    "og_description": "Write with Apple Pencil, mark up your PDFs, keep it all in folders. No ads, no subscription, no account."
+    "og_description": "Write with Apple Pencil, mark up your PDFs, keep it all in folders. No ads, no subscription, no account.",
+    "og_image_alt": "OpenLeaf: free handwriting notes for iPad. A lined notebook page with the words “Your iPad notebook. Free, for real.” and a fan of notebook covers."
   },
   "ui": {
     "skip": "Skip to content",
@@ -113,7 +114,7 @@
       {
         "id": "paper",
         "title": "Paper for every subject",
-        "text": "Lined, grid, dotted, blank and Cornell. Graph paper, music staves, a weekly plan, a timetable, a topic tracker and a mock exam review. In A4, A5 or Letter, under eight covers.",
+        "text": "Lined, grid, dotted, blank, Cornell and Seyès. Graph paper, music staves, a weekly plan, a timetable, a topic tracker and a mock exam review. In A4, A5 or Letter, under eight covers.",
         "margin": "Cornell for lectures"
       },
       {
@@ -134,7 +135,10 @@
       "A ruler for straight lines",
       "Squeeze Apple Pencil Pro for a quick menu",
       "Light and dark theme",
-      "Search titles and the text inside your PDFs"
+      "Sync between your iPads through your own iCloud",
+      "Lock a notebook with Face ID or your own PIN",
+      "Turn pages sideways or up and down",
+      "Search titles, the text in your PDFs and your handwriting"
     ]
   },
   "quiz": {
@@ -158,13 +162,18 @@
       },
       {
         "q": "Where are my notes?",
-        "a": "On your iPad. If you turn on automatic backup, a copy also goes to your own iCloud or to a folder you pick, like Google Drive or Dropbox. There's no OpenLeaf server.",
+        "a": "On your iPad. If you turn on sync or automatic backup, a copy also goes to your own iCloud. Backups can also go to a folder you pick, like Google Drive or Dropbox. There's no OpenLeaf server.",
         "soon": ""
       },
       {
         "q": "Can I use it on two iPads?",
-        "a": "Sync between your iPads through your own iCloud is in the works. Until then, backup and restore move your notebooks across.",
-        "soon": "yes"
+        "a": "Yes. Turn on Sync Across iPads in the menu on each iPad signed in to your iCloud, and your notebooks stay the same on all of them. It all goes through your own iCloud, not through an OpenLeaf server.",
+        "soon": ""
+      },
+      {
+        "q": "Can I keep a notebook private?",
+        "a": "Yes. Touch and hold a notebook and choose Lock Notebook. Its pages then open only with Face ID, Touch ID or your iPad passcode. If you'd rather use a code of your own, turn on Use OpenLeaf PIN and set a 6-digit PIN; locks then open only with that PIN. The lock hides the notebook inside OpenLeaf. It doesn't encrypt the files, and locked notebooks are still included in backups and sync.",
+        "soon": ""
       },
       {
         "q": "How is it free?",
@@ -204,16 +213,20 @@
       "title": "Privacy policy · OpenLeaf",
       "description": "OpenLeaf collects no personal data. Your notes stay on your iPad and, if you choose, in your own iCloud.",
       "og_title": "OpenLeaf privacy policy",
-      "og_description": "OpenLeaf collects no personal data."
+      "og_description": "OpenLeaf collects no personal data.",
+      "og_image_alt": "OpenLeaf: free handwriting notes for iPad. A lined notebook page with the words “Your iPad notebook. Free, for real.” and a fan of notebook covers."
     },
     "heading": "Privacy policy",
-    "updated": "Last updated: 23 November 2026",
+    "updated": "Last updated: 18 December 2026",
     "intro": "OpenLeaf does not collect, store or share any personal data. The developer runs no server and cannot see your notes.",
     "points": [
       "Your notebooks, notes, drawings and images are stored on your device.",
       "Automatic backup is off by default. If you turn it on, your notebooks are backed up to the place you choose: your own iCloud account, or a folder you pick in Files (for example a Google Drive, Dropbox or OneDrive folder). The backup stays in your own account; the developer has no access to it. Transfer to iCloud or to the service you chose is carried out by Apple or by that service's own app, and is subject to their privacy policies. You can turn automatic backup off at any time.",
-      "iPad sync is coming in a later update. It will be off by default. If you turn it on, your notes go only to the private CloudKit database in your own iCloud account; the developer cannot access it, and you can turn it off at any time.",
-      "The app has no accounts, ads, analytics or tracking. Unless you turn on automatic backup, the app sends no data over the internet.",
+      "iPad sync is off by default. If you turn it on, your notes go only to the private CloudKit database in your own iCloud account; the developer cannot access it. You can turn sync off at any time.",
+      "The app has no accounts, ads, analytics or tracking. Unless you turn on automatic backup or iPad sync, the app sends no data over the internet.",
+      "Handwriting search reads your writing on your iPad. Nothing is sent anywhere for it.",
+      "If you set an OpenLeaf PIN, only a hash that is hard to reverse is kept, in this iPad's Keychain. It is not part of OpenLeaf backups, is not synced through iCloud Keychain and cannot be moved to another device.",
+      "A notebook lock hides the notebook inside the app; it doesn't encrypt the files. Locked notebooks are still included in backups and sync.",
       "Camera access is used only when you choose to add a photo to a page; the photo is saved only in your notebook on your device.",
       "Manual backup files are created by you and saved wherever you choose."
     ],
