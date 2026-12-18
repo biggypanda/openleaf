@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SRC = join(ROOT, 'src');
@@ -19,6 +20,38 @@ const PAGES = [
   { template: 'index.html', path: '' },
   { template: 'privacy.html', path: 'privacy/' },
 ];
+
+// Arama motorları için uygulama bilgisi (yalnızca ana sayfada). Puan, yazar gibi doğrulanamayan alanlar yok.
+function jsonLd(t, lang, url) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'OpenLeaf',
+    url,
+    description: t.meta.description,
+    inLanguage: lang,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'iPadOS 18 or later',
+    downloadUrl: 'https://apps.apple.com/app/id6832556915',
+    installUrl: 'https://apps.apple.com/app/id6832556915',
+    image: `${SITE}/assets/img/og-${lang}.png`,
+    license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    sameAs: ['https://github.com/biggypanda/openleaf'],
+  };
+  // </script> kaçışı: metinde "<" geçerse etiketi kapatamasın
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n`;
+}
+
+// Sitemap lastmod: src/ altındaki son commit tarihi; git yoksa bugünün tarihi
+function lastModified() {
+  try {
+    const d = execSync('git log -1 --format=%cs -- src', { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+  } catch {}
+  return new Date().toISOString().slice(0, 10);
+}
 
 const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -83,6 +116,7 @@ function build() {
         cur_tr: lang.code === 'tr' ? 'page' : 'false',
         cur_de: lang.code === 'de' ? 'page' : 'false',
         meta: page.path === '' ? t.meta : t.privacy.meta,
+        jsonld: page.path === '' ? jsonLd(t, lang.code, alt[lang.code]) : '',
       };
       const html = render(tpl, data, page.template);
       const dir = join(OUT, lang.base.slice(1), page.path);
@@ -111,8 +145,10 @@ function build() {
 
   // Kök dosyalar
   if (existsSync(join(SRC, 'static'))) cpSync(join(SRC, 'static'), OUT, { recursive: true });
+  const lastmod = lastModified();
   const urls = sitemap.map(({ url, alt }) => `  <url>
     <loc>${url}</loc>
+    <lastmod>${lastmod}</lastmod>
 ${LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.code}" href="${alt[l.code]}"/>`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${alt.en}"/>
   </url>`).join('\n');
