@@ -63,6 +63,9 @@ struct OpenLeafApp: App {
                 .task { backup.start() }
                 // Açık bırakıldıysa eşitleme başlar (yeniden çağrı zararsız: motor varsa bir şey yapmaz)
                 .task { sync.startIfEnabled() }
+                #if DEBUG && targetEnvironment(simulator)
+                .task { await Benchmark.runIfRequested(library) }
+                #endif
                 // El yazısı arama dizini: eksik/eskimiş sayfalar açılıştan biraz sonra arka planda tanınır
                 // (her pencere için değil, açılışta bir kez)
                 .task {
