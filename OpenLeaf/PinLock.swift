@@ -94,9 +94,24 @@ final class PinGate {
     /// Kilitler OpenLeaf PIN'iyle mi açılıyor
     private(set) var usesPIN: Bool
     /// Açık PIN ekranı
-    private(set) var session: Session?
+    private(set) var session: Session? {
+        didSet { if session?.id != oldValue?.id { sessionScene = session == nil ? nil : SceneActivation.frontSceneID() } }
+    }
     /// PIN sıfırlandıktan sonra gösterilen bilgi
-    var notice: String?
+    var notice: String? {
+        didSet { if (notice == nil) != (oldValue == nil) { noticeScene = notice == nil ? nil : SceneActivation.frontSceneID() } }
+    }
+    /// PIN ekranını ya da bilgiyi isteyen pencere: birden fazla pencere varken yalnızca orada gösterilir,
+    /// öbür pencereler kullanılabilir kalır
+    private(set) var sessionScene: String?
+    private(set) var noticeScene: String?
+
+    /// Sahibi bu pencere mi (sahibi bilinmiyorsa ya da kapanmışsa her pencere gösterir: iptal edilebilsin)
+    func belongs(_ owner: String?, to scene: String?) -> Bool {
+        guard let owner, let scene else { return true }
+        // İsteyen pencere kapandıysa ya da arka plana geçtiyse öndeki pencere de gösterir: kilit açılabilsin, vazgeçilebilsin
+        return owner == scene || !SceneActivation.isForeground(owner)
+    }
 
     struct Session: Identifiable {
         let id = UUID()
@@ -370,19 +385,27 @@ final class PinGate {
 struct PinPadHost: View {
     @State private var gate = PinGate.shared
 
-    /// PIN ekranı ya da PIN bilgisi gösteriliyor mu
-    @MainActor static var isShown: Bool { PinGate.shared.session != nil || PinGate.shared.notice != nil }
+    /// Bu pencere (sahne)
+    var scene: String?
+
+    /// Bu pencerede PIN ekranı ya da PIN bilgisi gösteriliyor mu
+    @MainActor static func isShown(in scene: String?) -> Bool {
+        let g = PinGate.shared
+        return (g.session != nil && g.belongs(g.sessionScene, to: scene)) || (g.notice != nil && g.belongs(g.noticeScene, to: scene))
+    }
 
     var body: some View {
         ZStack {
-            if let s = gate.session {
+            if let s = gate.session, gate.belongs(gate.sessionScene, to: scene) {
                 PinPad(session: s, gate: gate)
                     .id(s.id)
                     .transition(.opacity)
             }
         }
         .animation(Y.quick, value: gate.session?.id)
-        .alert(Text(verbatim: "OpenLeaf PIN"), isPresented: Binding(get: { gate.notice != nil }, set: { if !$0 { gate.notice = nil } })) {
+        .alert(Text(verbatim: "OpenLeaf PIN"), isPresented: Binding(
+            get: { gate.notice != nil && gate.belongs(gate.noticeScene, to: scene) },
+            set: { if !$0 { gate.notice = nil } })) {
             Button("Tamam", role: .cancel) {}
         } message: {
             Text(gate.notice ?? "")

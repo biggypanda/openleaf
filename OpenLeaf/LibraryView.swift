@@ -94,9 +94,14 @@ struct LibraryView: View {
     @State private var showPrivacy = false
     @AppStorage("siralama") private var sort: SortOrder = .modified
     @State private var columns = NavigationSplitViewVisibility.all
+    /// Bu pencerenin (sahnenin) kimliği: aynı defter iki pencerede açılmasın diye
+    @State private var sceneID: String?
 
     var body: some View {
         ZStack {
+            SceneIDReader { sceneID = $0?.session.persistentIdentifier }
+                .frame(width: 0, height: 0)
+                .accessibilityHidden(true)
             NavigationSplitView(columnVisibility: $columns) {
                 sidebar
             } detail: {
@@ -108,10 +113,16 @@ struct LibraryView: View {
             // Belge kütüphanenin üstünde açılır. Sistem geçişleri (yakınlaştırma, tam ekran) iki parmak
             // hareketlerini "kapat" sayıp yazarken belgeyi kapatabiliyordu; burada çıkış yalnızca düğmeyle.
             if let doc = openDoc {
-                DocumentView(id: doc.id, onClose: {
+                DocumentView(id: doc.id, sceneID: sceneID, onClose: {
+                    // Kayıt hemen silinsin: kapanış animasyonu sürerken başka pencere bu defteri açabilsin
+                    library.editorClosed(doc.id, scene: sceneID ?? "")
                     openDoc = nil
                     askForReviewIfDue()
                     considerBackupPrompts()
+                }, onLeave: {
+                    // Kullanıcı kapatmadı (defter başka pencerede açık ya da çöpe atıldı): değerlendirme/yedek istemi yok
+                    library.editorClosed(doc.id, scene: sceneID ?? "")
+                    openDoc = nil
                 })
                     .id(doc.id)
                     .transition(.asymmetric(
@@ -155,10 +166,16 @@ struct LibraryView: View {
         .coverWindow(level: 1, visible: LockCover.isShown(appLock, scenePhase: scenePhase)) {
             LockCover(lock: appLock, scenePhase: scenePhase)
         }
-        .coverWindow(level: 2, visible: PinPadHost.isShown) {
-            PinPadHost()
+        .coverWindow(level: 2, visible: PinPadHost.isShown(in: sceneID)) {
+            PinPadHost(scene: sceneID)
         }
         .onChange(of: openDoc) { docRelocked = false }
+        // Açık defter başka pencereden ya da eşitlemeyle kilitlendi: bu pencerede de hemen kapansın
+        .onChange(of: openDocLock) { was, now in
+            if let now, now.locked, was?.id == now.id, was?.locked == false {
+                withAnimation(Y.quick) { docRelocked = true }
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             guard let doc = openDoc, notebook(doc.id)?.locked == true else { return }
             if phase == .background { docRelocked = true; promptOnReturn = true }
@@ -192,11 +209,12 @@ struct LibraryView: View {
         }
         // Başka uygulamadan "OpenLeaf'te aç" / Paylaş > OpenLeaf ile gelen PDF
         .onOpenURL { url in
-            if let route = AppRoute(url: url) { QuickAction.deliver(route) } else { openIncoming(url) }
+            if let route = AppRoute(url: url) { QuickAction.deliver(route, scene: sceneID) } else { openIncoming(url) }
         }
         // Ana ekran kısayolu: uygulama açıkken gelen ya da uygulamayı başlatan
         .onReceive(NotificationCenter.default.publisher(for: QuickAction.received)) { _ in handleQuickAction() }
         .task { handleQuickAction() }
+        .onChange(of: sceneID) { handleQuickAction() }
         .alert(Text(verbatim: "OpenLeaf PIN"), isPresented: $showPinInfo) {
             Button("PIN belirle") {
                 let protecting = appLock.enabled || library.notebooks.contains { $0.locked }
@@ -264,6 +282,7 @@ struct LibraryView: View {
         }
         .sheet(isPresented: $showOnboarding, onDismiss: {
             onboardingSeen = true
+            OncePerLaunch.release("tanitim")
             if guideAfterOnboarding {
                 guideAfterOnboarding = false
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGuide = true }
@@ -279,6 +298,8 @@ struct LibraryView: View {
             if !onboardingSeen {
                 if library.notebooks.isEmpty {
                     // Yeni kurulum: tanıtım çıkar, yenilikler penceresi gerekmez
+                    // (birden fazla pencere varsa yalnızca birinde)
+                    guard OncePerLaunch.claim("tanitim", scene: sceneID) else { return }
                     showOnboarding = true
                     whatsNewSeen = WhatsNew.version
                     return
@@ -286,10 +307,11 @@ struct LibraryView: View {
                 // Kütüphanesinde defter olan kişi uygulamayı tanıyor: güncellemede tanıtım çıkmasın
                 onboardingSeen = true
             }
-            if whatsNewSeen != WhatsNew.version { showWhatsNew = true }
+            if whatsNewSeen != WhatsNew.version, OncePerLaunch.claim("yenilikler", scene: sceneID) { showWhatsNew = true }
         }
         .sheet(isPresented: $showWhatsNew, onDismiss: {
             whatsNewSeen = WhatsNew.version
+            OncePerLaunch.release("yenilikler")
             considerBackupPrompts()
         }) {
             WhatsNew()
@@ -303,6 +325,8 @@ struct LibraryView: View {
         .sheet(isPresented: $showAutoBackup, onDismiss: { restoreOnOpen = nil }) {
             AutoBackupSheet(restoreOnAppear: restoreOnOpen)
         }
+        // Yanıtlanınca kalıcı "soruldu" bayrağı tutulur; tutma bırakılsın
+        .onChange(of: showBackupAsk) { _, shown in if !shown { OncePerLaunch.release("yedek-sorusu") } }
         .alert("Notların otomatik yedeklensin mi?", isPresented: $showBackupAsk) {
             Button("Aç") { backup.setEnabled(true) }
             Button("Şimdi değil", role: .cancel) { backup.markAsked() }
@@ -586,11 +610,13 @@ struct LibraryView: View {
             // Bu cihazın kendi yedeği yalnızca kullanıcı defterlerini kendisi silmediyse teklif edilir
             let nothingDeleted = DeletedNotebooks.all.isEmpty
             guard !restoreOffered,
-                  let item = backup.found.first(where: { $0.info.notebookCount > 0 && (!$0.isThisDevice || nothingDeleted) })
+                  let item = backup.found.first(where: { $0.info.notebookCount > 0 && (!$0.isThisDevice || nothingDeleted) }),
+                  OncePerLaunch.claim("geri-yukleme-teklifi", scene: sceneID)
             else { return }
             restoreOffered = true
             restoreOffer = item
-        } else if !backup.asked, !backup.enabled, backup.iCloudAvailable, backup.destination == .icloud {
+        } else if !backup.asked, !backup.enabled, backup.iCloudAvailable, backup.destination == .icloud,
+                  OncePerLaunch.claim("yedek-sorusu", scene: sceneID) {
             showBackupAsk = true
         }
     }
@@ -837,6 +863,12 @@ struct LibraryView: View {
         library.notebooks.first { $0.id == id }
     }
 
+    /// Açık defter ve kilit durumu (yalnızca aynı defter açıkken kilitlenmesi izlenir)
+    private struct DocLock: Equatable { let id: UUID; let locked: Bool }
+    private var openDocLock: DocLock? {
+        openDoc.flatMap { notebook($0.id) }.map { DocLock(id: $0.id, locked: $0.locked) }
+    }
+
     /// Açık olan ve kilit ekranıyla kapatılması gereken kilitli defter
     private var relockedNotebook: Notebook? {
         guard let doc = openDoc, let nb = notebook(doc.id), nb.locked, docRelocked || scenePhase != .active else { return nil }
@@ -852,7 +884,14 @@ struct LibraryView: View {
     }
 
     private func open(_ nb: Notebook) {
-        whenUnlocked(nb, reason: String(localized: "Defteri açmak için")) { openDoc = OpenDoc(id: nb.id) }
+        whenUnlocked(nb, reason: String(localized: "Defteri açmak için")) { show(nb.id) }
+    }
+
+    /// Defteri bu pencerede açar. Başka bir pencerede zaten açıksa o pencereyi öne getirir: iki pencerede açık
+    /// defterde eski hâli gösteren tuval, öbürünün yazdıklarını ezerdi.
+    private func show(_ id: UUID) {
+        if let other = library.scene(showing: id, except: sceneID), SceneActivation.activate(other) { return }
+        openDoc = OpenDoc(id: id)
     }
 
     private func unlockOpenDoc() {
@@ -971,8 +1010,14 @@ struct LibraryView: View {
 
     private func handleQuickAction() {
         guard let action = QuickAction.pending else { return }
+        // Başka pencereye gelen istek o pencerede işlenir (pencere kapanmışsa burada)
+        if let target = QuickAction.pendingScene, target != sceneID, SceneActivation.isConnected(target) { return }
+        // Pencere kimliği henüz bilinmiyorsa bekle; öğrenilince yeniden denenir
+        if QuickAction.pendingScene != nil, sceneID == nil { return }
         QuickAction.pending = nil
+        QuickAction.pendingScene = nil
         let show: (UUID) -> Void = { id in
+            if let other = library.scene(showing: id, except: sceneID), SceneActivation.activate(other) { return }
             if openDoc != nil {
                 // Açık bir belge varsa önce kapat, sonra yenisini aç
                 openDoc = nil

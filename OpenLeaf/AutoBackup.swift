@@ -486,7 +486,8 @@ final class AutoBackup {
 
     /// Yedekteki, bu iPad'de olmayan defterleri geri getirir. Var olan defterlere ve dosyalara dokunmaz.
     func restore(_ backup: Found) async throws -> RestoreResult {
-        guard restoreProgress == nil else { return RestoreResult() }
+        // Başka pencereden geri yükleme sürüyor: "hepsi zaten burada" gibi yanlış bir sonuç gösterme
+        guard restoreProgress == nil else { throw BackupError.busy }
         restoreProgress = 0
         defer { restoreProgress = nil }
 

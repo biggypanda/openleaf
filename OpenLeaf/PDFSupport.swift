@@ -163,6 +163,12 @@ extension Library {
             return (base, count)
         }.value
 
+        // Birleştirme sürerken defter silindiyse (başka pencereden ya da eşitlemeyle) klasör yeniden
+        // yaratılmış olabilir: kütüphanede olmayan klasör kalmasın
+        guard notebooks.contains(where: { $0.id == id }) else {
+            store.deleteDir(id)
+            return nil
+        }
         PageThumbRenderer.shared.forget(dest)
         // Aranabilir metin yeniden çıkarılsın
         textCache[id] = nil

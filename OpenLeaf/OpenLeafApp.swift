@@ -20,6 +20,7 @@ struct OpenLeafApp: App {
                                                    state: SyncStateStore(root: SyncStateStore.varsayilanKok)))
         // Kısayollar, Siri ve Kontrol Merkezi'nden gelen niyetler ana ekran kısayollarıyla aynı yoldan açılır
         IntentInbox.handler = { QuickAction.deliver($0) }
+        WriteHealth.start()
     }
 
     /// Ana ekranda (kısayol, widget) adın gizlenip gizlenmeyeceğini belirleyen durum
@@ -49,6 +50,9 @@ struct OpenLeafApp: App {
         OpenLeafShortcuts.updateAppShortcutParameters()
     }
 
+    /// Dizin okunamaz hâlden çıkınca yapılan iş, pencere sayısından bağımsız bir kez çalışsın
+    @MainActor private static var recoveryHandled = false
+
     var body: some Scene {
         WindowGroup {
             LibraryView()
@@ -60,7 +64,10 @@ struct OpenLeafApp: App {
                 // Açık bırakıldıysa eşitleme başlar (yeniden çağrı zararsız: motor varsa bir şey yapmaz)
                 .task { sync.startIfEnabled() }
                 // El yazısı arama dizini: eksik/eskimiş sayfalar açılıştan biraz sonra arka planda tanınır
+                // (her pencere için değil, açılışta bir kez)
                 .task {
+                    guard !library.inkIndexScheduled else { return }
+                    library.inkIndexScheduled = true
                     try? await Task.sleep(for: .seconds(5))
                     library.indexAllInk()
                 }
@@ -77,9 +84,11 @@ struct OpenLeafApp: App {
                     reloadLockSettings()
                     library.reloadIfUnavailable()
                 }
-                // Dizin sonradan okununca bekleyen eşitleme ve yedek başlasın
+                // Dizin sonradan okununca bekleyen eşitleme ve yedek başlasın (birden fazla pencere varsa bir kez)
                 .onChange(of: library.indexUnavailable) { _, unavailable in
-                    guard !unavailable else { return }
+                    if unavailable { Self.recoveryHandled = false; return }
+                    guard !Self.recoveryHandled else { return }
+                    Self.recoveryHandled = true
                     sync.startIfEnabled()
                     backup.refresh(thenBackUp: true)
                 }
@@ -108,19 +117,63 @@ struct OpenLeafApp: App {
     }
 }
 
-/// Bir kayıt diske yazılamazsa (ör. depolama dolu) kullanıcıyı uyarır; her açılışta bir kez.
 /// Yazma hatası (ör. disk dolu): yazmalar başarısız oldukça altta kalıcı bir şerit durur, ilk başarılı yazmada kalkar.
 /// Uyarı penceresi sorun başladığında çıkar, en fazla 5 dakikada bir tekrarlar; şerite dokununca da açılır.
+/// Durum bütün pencereler için tektir: sonradan açılan pencere de şeridi gösterir, uyarı yalnızca öndeki pencerede çıkar.
+@MainActor @Observable
+final class WriteHealth {
+    static let shared = WriteHealth()
+
+    private(set) var failing = false
+    /// Uyarı penceresinin çıkacağı pencere (sahne kimliği)
+    var alertScene: String?
+    @ObservationIgnored private var lastAlert: Date?
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+
+    private init() {
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: NotebookStore.writeFailed, object: nil, queue: .main) { note in
+            let lasting = note.userInfo?[NotebookStore.lastingKey] as? Bool != false
+            MainActor.assumeIsolated { WriteHealth.shared.failed(lasting: lasting) }
+        })
+        observers.append(center.addObserver(forName: NotebookStore.writeRecovered, object: nil, queue: .main) { _ in
+            // Uyarı penceresinin 5 dakikalık aralığı sıfırlanmaz: sorun gidip gelirse her kayıtta pencere açılmasın
+            MainActor.assumeIsolated { WriteHealth.shared.failing = false }
+        })
+    }
+
+    /// Uygulama açılırken çağrılır: bildirimler ilk pencereden önce dinlenmeye başlasın
+    static func start() { _ = shared }
+
+    private func failed(lasting: Bool) {
+        if lasting { failing = true }
+        if let lastAlert, Date().timeIntervalSince(lastAlert) < 300 { return }
+        lastAlert = Date()
+        // Önde pencere yoksa (ör. açılırken) ilk görünen pencere göstersin
+        alertScene = SceneActivation.frontSceneID() ?? WriteHealth.anyScene
+    }
+
+    /// "Hangi pencere olursa" işareti
+    static let anyScene = "*"
+
+    func shouldAlert(in scene: String?) -> Bool {
+        guard let scene, let alertScene else { return false }
+        return alertScene == scene || alertScene == Self.anyScene
+    }
+}
+
 private struct WriteFailureAlert: ViewModifier {
-    @State private var shown = false
-    @State private var failing = false
-    @State private var lastAlert: Date?
+    @State private var sceneID: String?
+    private var health: WriteHealth { WriteHealth.shared }
 
     func body(content: Content) -> some View {
-        content
+        // Gövdede okunur: değişince görünüm yeniden çizilsin
+        let present = health.shouldAlert(in: sceneID)
+        return content
+            .background { SceneIDReader { sceneID = $0?.session.persistentIdentifier }.frame(width: 0, height: 0) }
             .overlay(alignment: .bottom) {
-                if failing {
-                    Button { shown = true } label: {
+                if health.failing {
+                    Button { health.alertScene = sceneID } label: {
                         Label("Değişiklikler kaydedilemiyor", systemImage: "exclamationmark.triangle.fill")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.white)
@@ -133,20 +186,10 @@ private struct WriteFailureAlert: ViewModifier {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .animation(Y.quick, value: failing)
-            .onReceive(NotificationCenter.default.publisher(for: NotebookStore.writeFailed)
-                .receive(on: DispatchQueue.main)) { note in
-                if note.userInfo?[NotebookStore.lastingKey] as? Bool != false { failing = true }
-                if let lastAlert, Date().timeIntervalSince(lastAlert) < 300 { return }
-                lastAlert = Date()
-                shown = true
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NotebookStore.writeRecovered)
-                .receive(on: DispatchQueue.main)) { _ in
-                // Uyarı penceresinin 5 dakikalık aralığı sıfırlanmaz: sorun gidip gelirse her kayıtta pencere açılmasın
-                failing = false
-            }
-            .alert("Kaydedilemedi", isPresented: $shown) {
+            .animation(Y.quick, value: health.failing)
+            .alert("Kaydedilemedi", isPresented: Binding(
+                get: { present },
+                set: { if !$0, health.shouldAlert(in: sceneID) { health.alertScene = nil } })) {
                 Button("Tamam", role: .cancel) {}
             } message: {
                 Text("Son değişiklikler kaydedilemedi. iPad'in depolama alanı dolmuş olabilir; biraz yer açıp tekrar dene.")

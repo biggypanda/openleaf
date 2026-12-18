@@ -214,7 +214,7 @@ extension SyncController {
 
     func applyFetched(_ f: SyncFetched) {
         // Açık sayfanın bekleyen çizgisi önce kaydedilsin: sessizce ezilmesin, çakışma kuralına girsin
-        library.flushOpenEditors?()
+        library.flushOpenEditors()
         var ctx = SyncApplyContext(diskFailures: library.store.failureCount)
         // I1: okunamayan kayıt bırakılmaz; belirteç ilerlemeden önce adı kalıcı olarak saklanır
         if !f.unreadable.isEmpty { state.addRefetch(f.unreadable) }
@@ -283,7 +283,7 @@ extension SyncController {
         ctx.batch = SyncStateBatch()
 
         // Sunucu hâli uygulanmadan önce açık sayfanın bekleyen çizgisi kaydedilsin (alınan değişikliklerdeki gibi)
-        if !s.conflicts.isEmpty { library.flushOpenEditors?() }
+        if !s.conflicts.isEmpty { library.flushOpenEditors() }
         for c in s.conflicts {
             if case .file = c.content {
                 // Dosyada yerel hâl kazanır: sunucunun sistem alanlarıyla yeniden gönderilir

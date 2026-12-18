@@ -66,27 +66,31 @@ enum QuickAction: Equatable {
 
     /// Uygulama kapalıyken seçilen kısayol: kütüphane açılınca işlenir
     @MainActor static var pending: QuickAction?
+    /// İsteği alan pencere (birden fazla pencere varken iş o pencerede yapılsın, en eskisinde değil)
+    @MainActor static var pendingScene: String?
     static let received = Notification.Name("openleaf.kisayol")
 
     @MainActor
-    static func deliver(_ item: UIApplicationShortcutItem) -> Bool {
+    static func deliver(_ item: UIApplicationShortcutItem, scene: String? = nil) -> Bool {
         guard let action = QuickAction(item) else { return false }
-        deliver(action as QuickAction)
+        deliver(action as QuickAction, scene: scene)
         return true
     }
 
     /// Widget bağlantısı, Kontrol Merkezi ya da Kısayollar'dan gelen istek
     @MainActor
-    static func deliver(_ route: AppRoute) {
+    static func deliver(_ route: AppRoute, scene: String? = nil) {
         switch route {
-        case .newNote: deliver(QuickAction.newNote)
-        case .open(let id): deliver(QuickAction.open(id))
+        case .newNote: deliver(QuickAction.newNote, scene: scene)
+        case .open(let id): deliver(QuickAction.open(id), scene: scene)
         }
     }
 
+    /// Pencere belli değilse (Siri, Kısayollar) öndeki pencere alır
     @MainActor
-    private static func deliver(_ action: QuickAction) {
+    private static func deliver(_ action: QuickAction, scene: String?) {
         pending = action
+        pendingScene = scene ?? SceneActivation.frontSceneID()
         NotificationCenter.default.post(name: received, object: nil)
     }
 }
@@ -104,13 +108,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 final class SceneDelegate: NSObject, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         if let item = options.shortcutItem {
-            MainActor.assumeIsolated { _ = QuickAction.deliver(item) }
+            let id = session.persistentIdentifier
+            MainActor.assumeIsolated { _ = QuickAction.deliver(item, scene: id) }
         }
     }
 
     func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
                      completionHandler: @escaping (Bool) -> Void) {
-        let handled = MainActor.assumeIsolated { QuickAction.deliver(shortcutItem) }
+        let id = windowScene.session.persistentIdentifier
+        let handled = MainActor.assumeIsolated { QuickAction.deliver(shortcutItem, scene: id) }
         completionHandler(handled)
     }
 }

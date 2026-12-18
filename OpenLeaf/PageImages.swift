@@ -71,8 +71,10 @@ enum ImageStore {
 }
 
 extension Library {
-    /// Resim dosyasını defter klasörüne yazar, dosya adını döndürür
-    func saveImageFile(_ id: UUID, data: Data) -> String {
+    /// Resim dosyasını defter klasörüne yazar, dosya adını döndürür. Defter bu arada silinmişse (ör. başka
+    /// pencereden ya da eşitlemeyle) klasörü yeniden yaratmaz, nil döner.
+    func saveImageFile(_ id: UUID, data: Data) -> String? {
+        guard notebooks.contains(where: { $0.id == id }) else { return nil }
         let name = "img-\(UUID().uuidString).jpg"
         store.createDir(id)
         store.writeFile(data, to: store.dir(id).appendingPathComponent(name))

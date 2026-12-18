@@ -347,9 +347,12 @@ final class Library {
     /// Uzaktan sayfanın notları, resimleri ya da bantları (veya bir resim dosyası) değişince artar; açık sayfa
     /// bunları yeniden uygular. Mürekkepten ayrı tutulur: not gelmesi çizilen çizgiyi çakışma kopyasına göndermesin.
     var remoteItemsVersion: [UUID: Int] = [:]
-    /// Açık belge atar: tuvalin bekleyen (gecikmeli) kaydını hemen yazar. Eşitleme, gelen değişiklikleri
-    /// uygulamadan önce çağırır; kaydedilmemiş çizgiler yerel hâl olup çakışma kuralından geçer.
-    @ObservationIgnored var flushOpenEditors: (() -> Void)?
+    /// Açık belgeler, pencere (sahne) kimliğine göre. Her pencere en fazla bir belge gösterir; aynı defter
+    /// iki pencerede açılmaz (bkz. OpenEditors.swift). Eşitleme gelen değişiklikleri uygulamadan önce hepsinin
+    /// bekleyen çizgisini kaydettirir; kaydedilmemiş çizgiler yerel hâl olup çakışma kuralından geçer.
+    @ObservationIgnored var openEditors: [String: OpenEditor] = [:]
+    /// El yazısı dizini taraması açılışta bir kez kurulur (her yeni pencerede değil)
+    @ObservationIgnored var inkIndexScheduled = false
 
     init(store: NotebookStore = NotebookStore()) {
         self.store = store

@@ -104,9 +104,17 @@ struct DocumentView: View {
     var onClose: () -> Void = {}
     private func dismiss() { onClose() }
 
-    init(id: UUID, onClose: @escaping () -> Void = {}) {
+    /// Belgenin açık olduğu pencere; aynı defter başka pencerede açılmasın diye kaydedilir
+    let sceneID: String?
+
+    /// Belge kullanıcı kapatmadan kapanır (defter başka pencerede açık ya da çöpe atıldı)
+    var onLeave: () -> Void = {}
+
+    init(id: UUID, sceneID: String? = nil, onClose: @escaping () -> Void = {}, onLeave: (() -> Void)? = nil) {
         self.id = id
+        self.sceneID = sceneID
         self.onClose = onClose
+        self.onLeave = onLeave ?? onClose
         // Defter, en son kalınan sayfadan açılır
         _page = State(initialValue: LastOpened.page(id))
     }
@@ -360,12 +368,22 @@ struct DocumentView: View {
         }
         .onAppear {
             LastOpened.notebook = id
-            // Eşitleme gelen değişiklikleri uygulamadan önce bekleyen çizgiyi kaydettirir
-            // (zayıf tutulur: belge kapanınca kendiliğinden etkisiz kalır, başka belge açılınca onunki atanır)
-            let editor = controller
-            library.flushOpenEditors = { [weak editor] in editor?.flush() }
+            registerEditor()
             // Kayıtlı sayfa artık yoksa (sayfalar silinmiş) son sayfaya düş; açık sayfa kimliğiyle tutulur
             setPage(page)
+        }
+        // Defter başka pencereden ya da eşitlemeyle çöpe atıldı: bekleyen çizgi kaydedilsin, belge kapansın
+        // (çöpteki deftere habersiz yazmaya devam edilmesin; çöpten geri yüklenince yazılanlar yerinde)
+        .onChange(of: nb.trashed) { _, trashed in
+            if trashed {
+                controller.flush()
+                onLeave()
+            }
+        }
+        // Pencere kimliği belge açıldıktan sonra öğrenildiyse (ör. açılışta hızlı eylemle) şimdi kaydol
+        .onChange(of: sceneID) { _, _ in registerEditor() }
+        .onDisappear {
+            if let sceneID { library.editorClosed(id, scene: sceneID) }
         }
         .onChange(of: page) { _, new in LastOpened.setPage(new, for: id) }
         .alert("Sayfaya git", isPresented: $goToShown) {
@@ -810,7 +828,7 @@ struct DocumentView: View {
     /// Dosya adı eşitlemenin beklediği "img-….jpg" kalıbında kalır; içerik saydamlık için PNG (resim içeriğe göre açılır).
     private func stampDate() {
         guard let stamp = DateStamp.image(DateStamp.text(), color: color.ui), let data = stamp.image.pngData() else { return }
-        let file = library.saveImageFile(id, data: data)
+        guard let file = library.saveImageFile(id, data: data) else { return }
         ImageStore.remember(id, file, stamp.image)
         controller.addImage(file: file, pixelSize: stamp.image.size.applying(.init(scaleX: stamp.image.scale, y: stamp.image.scale)),
                             width: stamp.size.width)
@@ -819,7 +837,7 @@ struct DocumentView: View {
     /// Resmi küçültüp defter klasörüne kaydeder ve açık sayfanın ortasına koyar
     private func insertImage(_ ui: UIImage) {
         guard let prepared = ImageStore.prepare(ui) else { return }
-        let file = library.saveImageFile(id, data: prepared.data)
+        guard let file = library.saveImageFile(id, data: prepared.data) else { return }
         if let img = UIImage(data: prepared.data) { ImageStore.remember(id, file, img) }
         controller.addImage(file: file, pixelSize: prepared.size)
     }
@@ -861,6 +879,19 @@ struct DocumentView: View {
         }
         .foregroundStyle(Y.ink2)
         .accessibilityLabel("Paylaş ve yazdır")
+    }
+
+    /// Bu pencerede açık belge olarak kaydolur. Eşitleme, gelen değişiklikleri uygulamadan önce bekleyen çizgiyi
+    /// kaydettirir (zayıf tutulur: belge kapanınca etkisiz kalır). Defter bu arada başka pencerede açılmışsa
+    /// (ör. iki pencereden aynı anda) bu kopya kapanır, açık olan öne gelir.
+    private func registerEditor() {
+        guard let sceneID else { return }
+        if let other = library.scene(showing: id, except: sceneID), SceneActivation.activate(other) {
+            onLeave()
+            return
+        }
+        let editor = controller
+        library.editorOpened(id, scene: sceneID) { [weak editor] in editor?.flush() }
     }
 
     /// Son çizgiyi kaydeder, dosyayı üretir, menü kapandıktan sonra paylaşım sayfasını açar
