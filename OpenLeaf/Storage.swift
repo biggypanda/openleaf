@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// OpenLeaf'in yerel dosya deposu.
 ///
@@ -23,6 +24,12 @@ final class NotebookStore: @unchecked Sendable {
     private let fm = FileManager.default
     /// Başarısız yazma sayısı (yalnızca kuyrukta değişir)
     private var failures = 0
+    /// Dizin ve klasör listesinin son istenen yazımının sırası (kilitle korunur). Kuyrukta sırası gelen
+    /// yazım, arkasında daha yenisi bekliyorsa atlanır: ara durumlar boşuna kodlanmaz, en yenisi yine
+    /// aynı sırada (önceki dosya yazmalarından sonra) yazılır.
+    private let generationLock = NSLock()
+    private var indexGeneration = 0
+    private var foldersGeneration = 0
 
     init(root: URL? = nil) {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -75,7 +82,11 @@ final class NotebookStore: @unchecked Sendable {
 
     func writeIndex(_ list: [Notebook]) {
         let url = indexURL
+        let gen = generationLock.withLock { indexGeneration += 1; return indexGeneration }
         queue.async {
+            guard self.generationLock.withLock({ self.indexGeneration == gen }) else { return }
+            let span = perf.beginInterval("Index.write", id: perf.makeSignpostID(), "\(list.count) notebooks")
+            defer { perf.endInterval("Index.write", span) }
             let enc = JSONEncoder()
             enc.outputFormatting = [.sortedKeys]
             self.attempt(url) { try enc.encode(list).write(to: url, options: .atomic) }
@@ -140,7 +151,9 @@ final class NotebookStore: @unchecked Sendable {
 
     func writeFolders(_ list: [Folder]) {
         let url = foldersURL
+        let gen = generationLock.withLock { foldersGeneration += 1; return foldersGeneration }
         queue.async {
+            guard self.generationLock.withLock({ self.foldersGeneration == gen }) else { return }
             self.attempt(url) { try JSONEncoder().encode(list).write(to: url, options: .atomic) }
         }
     }
