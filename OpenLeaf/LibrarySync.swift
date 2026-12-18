@@ -1,12 +1,14 @@
 import Foundation
+import os
 
 // İCloud eşitlemenin `Library` tarafı: anlık görüntü, değişiklik bildirimi, uzaktan uygulama.
 // Saklanan durum `Library` içinde (Models.swift); mantık burada.
 //
 // Yansıma (echo) kuralı: uzaktan uygulanan her şey `lastSnapshot`'a da işlenir, böylece
-// aynı değişiklik bir sonraki `save()` farkında geri gönderilmez. Her yerel değişiklik
-// `save()` ile hemen farklandığı için `lastSnapshot` hep yerel durumun güncel kopyasıdır;
-// uygulanan defterin dilimini yeniden almak bekleyen yerel bir değişikliği yutmaz.
+// aynı değişiklik bir sonraki `save()` farkında geri gönderilmez. `save()` farkı en çok
+// `syncDelay` kadar bekletir (yazarken her tuşta tüm kütüphanenin görüntüsü alınmasın); uzaktan
+// her uygulamadan önce `flushPendingSync()` bekleyen yerel farkı gönderir. Böylece dilim yamandığında
+// `lastSnapshot` yerel durumun güncel kopyasıdır ve bekleyen yerel bir değişiklik yutulmaz.
 
 extension Library {
     // MARK: Anlık görüntü
@@ -118,6 +120,7 @@ extension Library {
     /// Eşitleme başlarken, ilk görüntüden önce çağrılır. Düzeltilen sayfa sayısını döndürür.
     @discardableResult
     func reassignDuplicatePageIDs() -> Int {
+        flushPendingSync()
         let plan = SyncMerge.duplicatePageIDs(notebooks.map { (id: $0.id, created: $0.created, pages: $0.pages.map(\.id)) })
         guard !plan.isEmpty else { return 0 }
         store.flush()
@@ -149,12 +152,46 @@ extension Library {
 
     // MARK: Değişiklik bildirimi
 
+    /// Yerel değişiklikten sonra farkın en geç bu kadar sonra alınacağı süre. Sayaç ilk değişiklikte kurulur,
+    /// sonrakiler süreyi uzatmaz: sürekli yazarken de fark düzenli aralıklarla gider.
+    static let syncDelay: TimeInterval = 0.4
+
     /// `save()` ve `saveFolders()` sonunda çağrılır; eşitleme kapalıysa hiçbir şey yapmaz
+    func requestSync() {
+        guard onSyncChanges != nil else { return }
+        syncPending = true
+        guard syncWork == nil else { return }
+        let work = DispatchWorkItem { [weak self] in self?.flushPendingSync() }
+        syncWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.syncDelay, execute: work)
+    }
+
+    /// Bekleyen yerel farkı şimdi alır. Uzaktan her uygulamadan önce, arka plana geçerken ve
+    /// eşitleme kayıtları hazırlanmadan önce çağrılır.
+    func flushPendingSync() {
+        syncWork?.cancel()
+        syncWork = nil
+        guard syncPending else { return }
+        syncPending = false
+        notifySync()
+    }
+
+    /// Temel durum yeniden kurulurken (eşitleme açılıp kapanırken) bekleyen fark atılır
+    func dropPendingSync() {
+        syncWork?.cancel()
+        syncWork = nil
+        syncPending = false
+    }
+
+    /// Farkı hemen alır ve gönderir (bekleyen işi de karşılar)
     func notifySync() {
         guard syncBatchDepth == 0, let handler = onSyncChanges else { return }
+        let span = perf.beginInterval("Sync.snapshotDiff")
+        defer { perf.endInterval("Sync.snapshotDiff", span) }
         let now = syncSnapshot()
         let changes = SyncMerge.diff(old: lastSnapshot ?? now, new: now)
         lastSnapshot = now
+        syncPending = false
         if !changes.isEmpty { handler(changes) }
     }
 
@@ -173,6 +210,7 @@ extension Library {
     /// ve görüntüyü döndürür. Atama `lastSnapshot`'ı sıfırladığı için bu çağrılmazsa ilk kayıt boş fark verir.
     @discardableResult
     func seedSyncBaseline() -> SyncSnapshot {
+        dropPendingSync()
         let now = syncSnapshot()
         lastSnapshot = now
         return now
@@ -185,6 +223,7 @@ extension Library {
 
     /// Uygulanan defterin dilimini `lastSnapshot`'a işler (yansıma olmasın); defter yoksa dilimi siler
     private func patchSync(notebook id: UUID) {
+        assert(!syncPending, "Uzaktan uygulamadan önce flushPendingSync() çağrılmalı")
         guard var snap = lastSnapshot else { return }
         snap.notebooks[id] = nil
         snap.pages = snap.pages.filter { $0.value.notebook != id }
@@ -195,6 +234,7 @@ extension Library {
     }
 
     private func patchSync(folder id: UUID) {
+        assert(!syncPending, "Uzaktan uygulamadan önce flushPendingSync() çağrılmalı")
         guard lastSnapshot != nil else { return }
         lastSnapshot?.folders[id] = syncFolder(id)
     }
@@ -210,6 +250,7 @@ extension Library {
     /// Sırada olup yerelde olmayan sayfalar için açılan boş yer tutucuların kimliklerini döndürür (içerikleri sonra gelir)
     @discardableResult
     func applyRemote(notebook m: SyncNotebookMeta) -> [UUID] {
+        flushPendingSync()
         var keptLocal = false
         let placeholders: [UUID]
         if let i = index(of: m.id) {
@@ -239,6 +280,7 @@ extension Library {
 
     /// `ink == nil` mürekkebe dokunmaz
     func applyRemote(page m: SyncPageMeta, ink: Data?) {
+        flushPendingSync()
         guard let i = index(of: m.notebook) else { return }
         if let j = notebooks[i].pages.firstIndex(where: { $0.id == m.id }) {
             let old = notebooks[i].pages[j]
@@ -266,6 +308,7 @@ extension Library {
     }
 
     func applyRemote(folder m: SyncFolderMeta) {
+        flushPendingSync()
         if let i = folders.firstIndex(where: { $0.id == m.id }) {
             folders[i].name = m.name
             folders[i].created = m.created
@@ -279,6 +322,7 @@ extension Library {
 
     /// Resim ya da PDF dosyasını defter klasörüne yazar
     func applyRemote(file data: Data, notebook: UUID, name: String) {
+        flushPendingSync()
         // Yalnızca beklenen dosya adları; yol atlatma olmasın
         let isImage = name.hasPrefix("img-") && name.hasSuffix(".jpg")
         guard !name.contains("/"), isImage || name == "source.pdf", index(of: notebook) != nil else { return }
@@ -305,6 +349,7 @@ extension Library {
     // MARK: Uzaktan silme (silinenler listesine eklenmez)
 
     func removeRemote(notebook id: UUID) {
+        flushPendingSync()
         guard index(of: id) != nil else { return }
         notebooks.removeAll { $0.id == id }
         drawingCache.removeAll(prefix: id.uuidString)
@@ -315,6 +360,7 @@ extension Library {
     }
 
     func removeRemote(page id: UUID) {
+        flushPendingSync()
         guard let i = notebooks.firstIndex(where: { $0.pages.contains { $0.id == id } }) else { return }
         let nbID = notebooks[i].id
         notebooks[i].pages.removeAll { $0.id == id }
@@ -332,6 +378,7 @@ extension Library {
     }
 
     func removeRemote(folder id: UUID) {
+        flushPendingSync()
         guard folders.contains(where: { $0.id == id }) else { return }
         folders.removeAll { $0.id == id }
         var touched: [UUID] = []
@@ -359,6 +406,7 @@ extension Library {
     /// Sayfanın yerel hâlini (`ink` yerel mürekkep) yeni bir sayfaya kopyalar; beyaz tahtada yeni defter açar.
     /// Yeni sayfanın kimliğini döndürür. Sonuç `onSyncChanges`'e bildirilir.
     func insertConflictCopy(of page: UUID, ink: Data) -> UUID {
+        flushPendingSync()
         ensureBaseline()
         guard let i = notebooks.firstIndex(where: { $0.pages.contains { $0.id == page } }),
               let src = notebooks[i].pages.first(where: { $0.id == page }) else { return page }
@@ -390,6 +438,7 @@ extension Library {
 
     /// Başka cihazda silinen defterin yerelde değişmiş sayfalarını defterde tutar (yoksa defteri yeniden kurar)
     func rescue(pages: [SyncPageMeta], inks: [UUID: Data], into meta: SyncNotebookMeta) {
+        flushPendingSync()
         guard !pages.isEmpty else { return }
         ensureBaseline()
         let existing = index(of: meta.id)
@@ -417,6 +466,7 @@ extension Library {
     /// Başka cihazda silinen ama burada mürekkebi değişmiş sayfayı yerinde tutar: "Kurtarıldı" işareti
     /// ve yer imi konur. Değişiklik `onSyncChanges`'e bildirilir (sayfa yeniden gönderilir).
     func markRescued(page id: UUID) {
+        flushPendingSync()
         ensureBaseline()
         guard let i = notebooks.firstIndex(where: { $0.pages.contains { $0.id == id } }),
               let j = notebooks[i].pages.firstIndex(where: { $0.id == id }) else { return }

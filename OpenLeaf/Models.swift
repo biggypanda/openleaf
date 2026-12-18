@@ -1,6 +1,7 @@
 import SwiftUI
 import Observation
 import PencilKit
+import os
 
 enum CoverStyle: String, Codable, CaseIterable, Identifiable {
     case ketenYesil, keten, ketenLacivert, deri, kraft, tas, kagit, bordo
@@ -332,12 +333,18 @@ final class Library {
     /// Atanmamışken anlık görüntü alınmaz (eşitleme kapalıyken maliyet yok).
     @ObservationIgnored var onSyncChanges: ((Set<SyncChange>) -> Void)? {
         // Kapalıyken eskiyen görüntü, açılınca sahte fark üretmesin
-        didSet { lastSnapshot = nil }
+        didSet {
+            lastSnapshot = nil
+            dropPendingSync()
+        }
     }
     /// Farkın karşılaştırılacağı son bilinen eşitleme durumu (LibrarySync.swift)
     @ObservationIgnored var lastSnapshot: SyncSnapshot?
     /// Toplu işlem (ör. toplu içe aktarma) sürerken > 0: eşitleme bildirimi sona ertelenir
     @ObservationIgnored var syncBatchDepth = 0
+    /// Kaydedilmiş ama henüz farklanmamış yerel değişiklik var (bkz. `requestSync`)
+    @ObservationIgnored var syncPending = false
+    @ObservationIgnored var syncWork: DispatchWorkItem?
     /// Dosya özeti önbelleği: (yol, boyut, değişiklik tarihi) aynıysa yeniden özetlenmez
     @ObservationIgnored var fileHashCache: [String: (size: Int, date: Date, hash: String)] = [:]
     /// Sayfa mürekkep özeti önbelleği: mürekkep sürümü aynıysa yeniden okunmaz/özetlenmez
@@ -504,7 +511,7 @@ final class Library {
         guard !indexUnavailable else { return }
         store.writeFolders(folders)
         onChange?()
-        notifySync()
+        requestSync()
     }
 
     private static func cleanName(_ s: String) -> String {
@@ -710,13 +717,19 @@ final class Library {
     func save() {
         // Dizin okunamadıysa bellekteki boş liste gerçek dizinin üstüne yazılmasın
         guard !indexUnavailable else { return }
+        let span = perf.beginInterval("Library.save")
+        defer { perf.endInterval("Library.save", span) }
         store.writeIndex(notebooks)
         onChange?()
-        notifySync()
+        requestSync()
     }
 
     /// Uygulama arka plana geçerken bekleyen tüm yazmaları bitirir.
     func flush() {
+        // Açık belgelerin bekleyen çizgisi kaydedilsin ve eşitleme farkı beklemeden alınsın
+        // (arka planda 0,4 sn'lik sayaç uygulama askıya alınınca çalışmayabilir)
+        flushOpenEditors()
+        flushPendingSync()
         // Hemen çalıştır, sonra iptal et ki zamanlanmış kopyası ikinci kez çalışmasın
         thumbWork.values.forEach { $0.perform(); $0.cancel() }
         thumbWork.removeAll()

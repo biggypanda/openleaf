@@ -241,6 +241,8 @@ final class SyncController {
     private func stopEngine(keepLastState: Bool) {
         startTask?.cancel()
         startTask = nil
+        // Son 0,4 sn'de bekleyen yerel fark kapanmadan önce kuyruğa girsin
+        library.flushPendingSync()
         library.onSyncChanges = nil
         if let old = engine {
             closedEngine = keepLastState ? old : nil
